@@ -1,10 +1,10 @@
 {
-    "generated_at":  "2026-12-11T13:25:09",
+    "generated_at":  "2026-12-13T04:45:02",
     "period":  [
                    "2026-11-07",
-                   "2026-12-11"
+                   "2026-12-12"
                ],
-    "trading_days":  30,
+    "trading_days":  31,
     "varieties":  [
                       {
                           "variety":  "시나노골드",
@@ -26,13 +26,13 @@
                           "spread_sang_botong_x":  1.67,
                           "site_trend":  "강보합세",
                           "score":  2,
-                          "signal":  "적기",
+                          "signal":  "관망",
                           "reasons":  [
                                           "전일比 상승",
                                           "반입 감소"
                                       ],
                           "notes":  [
-
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-11"
                                     ],
                           "grades":  [
                                          {
@@ -141,12 +141,13 @@
                           "spread_sang_botong_x":  2.21,
                           "site_trend":  "강보합세",
                           "score":  2,
-                          "signal":  "적기",
+                          "signal":  "관망",
                           "reasons":  [
                                           "전일比 상승",
                                           "반입 감소"
                                       ],
                           "notes":  [
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-11",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
                           "grades":  [
@@ -256,13 +257,14 @@
                           "spread_sang_botong_x":  2.53,
                           "site_trend":  "강보합세",
                           "score":  3,
-                          "signal":  "적기",
+                          "signal":  "관망",
                           "reasons":  [
                                           "전일比 상승",
                                           "기간 상단",
                                           "반입 감소"
                                       ],
                           "notes":  [
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-11",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
                           "grades":  [
@@ -366,28 +368,119 @@
                       },
                       {
                           "variety":  "감홍",
-                          "days":  22,
-                          "last_date":  "2026-12-11",
-                          "prev_date":  "2026-12-10",
-                          "boxes":  101,
-                          "avg_change_amount":  -13925,
-                          "avg_change_pct":  -15.37,
-                          "compared_grades":  7,
-                          "band_avg_pct":  0,
-                          "band_hilo_pct":  24,
-                          "price_index":  96.2,
-                          "elasticity_3d":  0.18,
+                          "days":  23,
+                          "last_date":  "2026-12-12",
+                          "prev_date":  "2026-12-11",
+                          "boxes":  49,
+                          "avg_change_amount":  6454,
+                          "avg_change_pct":  5.97,
+                          "compared_grades":  5,
+                          "band_avg_pct":  20.2,
+                          "band_hilo_pct":  40.5,
+                          "price_index":  99.4,
+                          "elasticity_3d":  0.08,
                           "elasticity_points":  3,
-                          "volume_3d_vs_period":  0.46,
-                          "spread_big_small_pct":  41.2,
+                          "volume_3d_vs_period":  0.29,
+                          "spread_big_small_pct":  null,
                           "spread_big_small_period_mean_pct":  73.3,
-                          "spread_sang_botong_x":  2.95,
-                          "site_trend":  "약보합세",
-                          "score":  -2,
-                          "signal":  "주의",
+                          "spread_sang_botong_x":  3.57,
+                          "site_trend":  "보합세",
+                          "score":  0.5,
+                          "signal":  "관망",
+                          "reasons":  [
+                                          "전일比 상승",
+                                          "기간 하단",
+                                          "반입 감소"
+                                      ],
+                          "notes":  [
+
+                                    ],
+                          "grades":  [
+                                         {
+                                             "key":  "20kg P박스|보통",
+                                             "grade":  "보통",
+                                             "avg":  16900,
+                                             "obs":  21,
+                                             "period_avg_low":  16900,
+                                             "period_avg_high":  42100,
+                                             "band_avg_pct":  0,
+                                             "period_min":  5900,
+                                             "period_max":  60000,
+                                             "band_hilo_pct":  20.33271719038817
+                                         },
+                                         {
+                                             "key":  "20kg P박스|5단",
+                                             "grade":  "5단",
+                                             "avg":  89900,
+                                             "obs":  21,
+                                             "period_avg_low":  67100,
+                                             "period_avg_high":  117205,
+                                             "band_avg_pct":  45.504440674583371,
+                                             "period_min":  50000,
+                                             "period_max":  132000,
+                                             "band_hilo_pct":  48.658536585365852
+                                         },
+                                         {
+                                             "key":  "20kg P박스|4단",
+                                             "grade":  "4단",
+                                             "avg":  95900,
+                                             "obs":  21,
+                                             "period_avg_low":  72200,
+                                             "period_avg_high":  135736,
+                                             "band_avg_pct":  37.301687232435157,
+                                             "period_min":  48000,
+                                             "period_max":  148800,
+                                             "band_hilo_pct":  47.519841269841265
+                                         },
+                                         {
+                                             "key":  "20kg P박스|3단",
+                                             "grade":  "3단",
+                                             "avg":  100000,
+                                             "obs":  21,
+                                             "period_avg_low":  99250,
+                                             "period_avg_high":  146967,
+                                             "band_avg_pct":  1.5717668755370204,
+                                             "period_min":  60000,
+                                             "period_max":  171100,
+                                             "band_hilo_pct":  36.003600360036
+                                         },
+                                         {
+                                             "key":  "20kg P박스|상",
+                                             "grade":  "상",
+                                             "avg":  60395,
+                                             "obs":  21,
+                                             "period_avg_low":  53808,
+                                             "period_avg_high":  86481,
+                                             "band_avg_pct":  20.160377069751785,
+                                             "period_min":  22000,
+                                             "period_max":  116900,
+                                             "band_hilo_pct":  40.458377239199159
+                                         }
+                                     ]
+                      },
+                      {
+                          "variety":  "미얀마",
+                          "days":  31,
+                          "last_date":  "2026-12-12",
+                          "prev_date":  "2026-12-11",
+                          "boxes":  3779,
+                          "avg_change_amount":  -22175,
+                          "avg_change_pct":  -17.96,
+                          "compared_grades":  9,
+                          "band_avg_pct":  48.9,
+                          "band_hilo_pct":  34.8,
+                          "price_index":  75.9,
+                          "elasticity_3d":  0.12,
+                          "elasticity_points":  3,
+                          "volume_3d_vs_period":  0.48,
+                          "spread_big_small_pct":  59,
+                          "spread_big_small_period_mean_pct":  116.7,
+                          "spread_sang_botong_x":  2.16,
+                          "site_trend":  "보합세",
+                          "score":  -0.5,
+                          "signal":  "관망",
                           "reasons":  [
                                           "전일比 하락",
-                                          "기간 하단",
                                           "반입 감소"
                                       ],
                           "notes":  [
@@ -397,225 +490,110 @@
                                          {
                                              "key":  "20kg P박스|2단",
                                              "grade":  "2단",
-                                             "avg":  80200,
-                                             "obs":  14,
-                                             "period_avg_low":  80200,
-                                             "period_avg_high":  120000,
-                                             "band_avg_pct":  0,
-                                             "period_min":  80200,
-                                             "period_max":  120000,
-                                             "band_hilo_pct":  0
-                                         },
-                                         {
-                                             "key":  "20kg P박스|3단",
-                                             "grade":  "3단",
-                                             "avg":  102200,
-                                             "obs":  20,
-                                             "period_avg_low":  99250,
-                                             "period_avg_high":  146967,
-                                             "band_avg_pct":  6.1822830437789467,
-                                             "period_min":  60000,
-                                             "period_max":  171100,
-                                             "band_hilo_pct":  37.983798379837985
-                                         },
-                                         {
-                                             "key":  "20kg P박스|4단",
-                                             "grade":  "4단",
-                                             "avg":  72200,
-                                             "obs":  20,
-                                             "period_avg_low":  72200,
-                                             "period_avg_high":  135736,
-                                             "band_avg_pct":  0,
-                                             "period_min":  48000,
-                                             "period_max":  148800,
-                                             "band_hilo_pct":  24.00793650793651
-                                         },
-                                         {
-                                             "key":  "20kg P박스|6단",
-                                             "grade":  "6단",
-                                             "avg":  60100,
-                                             "obs":  19,
-                                             "period_avg_low":  60100,
-                                             "period_avg_high":  98389,
-                                             "band_avg_pct":  0,
-                                             "period_min":  49000,
-                                             "period_max":  119000,
-                                             "band_hilo_pct":  15.857142857142856
-                                         },
-                                         {
-                                             "key":  "20kg P박스|상",
-                                             "grade":  "상",
-                                             "avg":  66688,
-                                             "obs":  20,
-                                             "period_avg_low":  53808,
-                                             "period_avg_high":  86481,
-                                             "band_avg_pct":  39.42092859547639,
-                                             "period_min":  22000,
-                                             "period_max":  116900,
-                                             "band_hilo_pct":  47.089567966280292
-                                         },
-                                         {
-                                             "key":  "20kg P박스|5단",
-                                             "grade":  "5단",
-                                             "avg":  67100,
-                                             "obs":  20,
-                                             "period_avg_low":  67100,
-                                             "period_avg_high":  117205,
-                                             "band_avg_pct":  0,
-                                             "period_min":  50000,
-                                             "period_max":  132000,
-                                             "band_hilo_pct":  20.853658536585364
-                                         },
-                                         {
-                                             "key":  "20kg P박스|보통",
-                                             "grade":  "보통",
-                                             "avg":  22639,
-                                             "obs":  20,
-                                             "period_avg_low":  22628,
-                                             "period_avg_high":  42100,
-                                             "band_avg_pct":  0.056491372226787184,
-                                             "period_min":  5900,
-                                             "period_max":  60000,
-                                             "band_hilo_pct":  30.940850277264325
-                                         }
-                                     ]
-                      },
-                      {
-                          "variety":  "미얀마",
-                          "days":  30,
-                          "last_date":  "2026-12-11",
-                          "prev_date":  "2026-12-10",
-                          "boxes":  7007,
-                          "avg_change_amount":  1579,
-                          "avg_change_pct":  1.6,
-                          "compared_grades":  9,
-                          "band_avg_pct":  89.4,
-                          "band_hilo_pct":  43.2,
-                          "price_index":  95.3,
-                          "elasticity_3d":  -0.02,
-                          "elasticity_points":  3,
-                          "volume_3d_vs_period":  0.71,
-                          "spread_big_small_pct":  153.1,
-                          "spread_big_small_period_mean_pct":  118.6,
-                          "spread_sang_botong_x":  2.18,
-                          "site_trend":  "강보합세",
-                          "score":  2,
-                          "signal":  "적기",
-                          "reasons":  [
-                                          "기간 상단",
-                                          "반입 감소"
-                                      ],
-                          "notes":  [
-                                        "대과 프리미엄 확대 → 대과 선별 출하 유리"
-                                    ],
-                          "grades":  [
-                                         {
-                                             "key":  "20kg P박스|2단",
-                                             "grade":  "2단",
-                                             "avg":  201622,
-                                             "obs":  27,
-                                             "period_avg_low":  92817,
+                                             "avg":  81900,
+                                             "obs":  28,
+                                             "period_avg_low":  81900,
                                              "period_avg_high":  201622,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  0,
                                              "period_min":  51000,
                                              "period_max":  241100,
-                                             "band_hilo_pct":  79.233035244608089
+                                             "band_hilo_pct":  16.254602840610204
                                          },
                                          {
                                              "key":  "20kg P박스|8단",
                                              "grade":  "8단",
-                                             "avg":  47033,
-                                             "obs":  28,
+                                             "avg":  41257,
+                                             "obs":  29,
                                              "period_avg_low":  32922,
                                              "period_avg_high":  47033,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  59.067394231450642,
                                              "period_min":  12900,
                                              "period_max":  82200,
-                                             "band_hilo_pct":  49.253968253968253
+                                             "band_hilo_pct":  40.919191919191924
                                          },
                                          {
                                              "key":  "20kg P박스|3단",
                                              "grade":  "3단",
-                                             "avg":  128330,
-                                             "obs":  28,
+                                             "avg":  85614,
+                                             "obs":  29,
                                              "period_avg_low":  78219,
                                              "period_avg_high":  132489,
-                                             "band_avg_pct":  92.336465819052876,
+                                             "band_avg_pct":  13.626312880044223,
                                              "period_min":  29100,
                                              "period_max":  234100,
-                                             "band_hilo_pct":  48.404878048780489
+                                             "band_hilo_pct":  27.567804878048779
                                          },
                                          {
                                              "key":  "20kg P박스|4단",
                                              "grade":  "4단",
-                                             "avg":  93450,
-                                             "obs":  28,
+                                             "avg":  82938,
+                                             "obs":  29,
                                              "period_avg_low":  66630,
                                              "period_avg_high":  99972,
-                                             "band_avg_pct":  80.4390858376822,
+                                             "band_avg_pct":  48.911283066402731,
                                              "period_min":  25600,
                                              "period_max":  190500,
-                                             "band_hilo_pct":  41.146149181322009
+                                             "band_hilo_pct":  34.771376591873867
                                          },
                                          {
                                              "key":  "20kg P박스|6단",
                                              "grade":  "6단",
-                                             "avg":  65373,
-                                             "obs":  28,
+                                             "avg":  64587,
+                                             "obs":  29,
                                              "period_avg_low":  54376,
                                              "period_avg_high":  68730,
-                                             "band_avg_pct":  76.612790859690676,
+                                             "band_avg_pct":  71.136965305838089,
                                              "period_min":  16000,
                                              "period_max":  144100,
-                                             "band_hilo_pct":  38.542544886807185
+                                             "band_hilo_pct":  37.928961748633874
                                          },
                                          {
                                              "key":  "20kg P박스|상",
                                              "grade":  "상",
-                                             "avg":  49900,
-                                             "obs":  28,
+                                             "avg":  41652,
+                                             "obs":  29,
                                              "period_avg_low":  39864,
                                              "period_avg_high":  52140,
-                                             "band_avg_pct":  81.753014011078534,
+                                             "band_avg_pct":  14.565004887585534,
                                              "period_min":  12500,
                                              "period_max":  127000,
-                                             "band_hilo_pct":  32.663755458515283
+                                             "band_hilo_pct":  25.460262008733626
                                          },
                                          {
                                              "key":  "20kg P박스|5단",
                                              "grade":  "5단",
-                                             "avg":  79180,
-                                             "obs":  28,
+                                             "avg":  74106,
+                                             "obs":  29,
                                              "period_avg_low":  61862,
                                              "period_avg_high":  85941,
-                                             "band_avg_pct":  71.921591428215464,
+                                             "band_avg_pct":  50.849287761119641,
                                              "period_min":  12200,
                                              "period_max":  159900,
-                                             "band_hilo_pct":  45.3486797562627
+                                             "band_hilo_pct":  41.913337846987133
                                          },
                                          {
                                              "key":  "20kg P박스|7단",
                                              "grade":  "7단",
-                                             "avg":  54858,
-                                             "obs":  28,
+                                             "avg":  51651,
+                                             "obs":  29,
                                              "period_avg_low":  40318,
                                              "period_avg_high":  56587,
-                                             "band_avg_pct":  89.372426086422024,
+                                             "band_avg_pct":  69.660089741225633,
                                              "period_min":  14500,
                                              "period_max":  108000,
-                                             "band_hilo_pct":  43.163636363636364
+                                             "band_hilo_pct":  39.733689839572193
                                          },
                                          {
                                              "key":  "20kg P박스|보통",
                                              "grade":  "보통",
-                                             "avg":  22847,
-                                             "obs":  28,
+                                             "avg":  19313,
+                                             "obs":  29,
                                              "period_avg_low":  16559,
                                              "period_avg_high":  22847,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  43.797709923664122,
                                              "period_min":  10000,
                                              "period_max":  54100,
-                                             "band_hilo_pct":  29.131519274376416
+                                             "band_hilo_pct":  21.117913832199548
                                          }
                                      ]
                       },
@@ -646,7 +624,7 @@
                                           "반입 감소"
                                       ],
                           "notes":  [
-                                        "최신일(2026-12-11) 미거래, 마지막 거래 2026-12-10",
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-10",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
                           "grades":  [
@@ -762,7 +740,7 @@
                                           "기간 상단"
                                       ],
                           "notes":  [
-                                        "최신일(2026-12-11) 미거래, 마지막 거래 2026-12-09"
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-09"
                                     ],
                           "grades":  [
                                          {
@@ -888,7 +866,7 @@
 
                                       ],
                           "notes":  [
-                                        "최신일(2026-12-11) 미거래, 마지막 거래 2026-11-16",
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-11-16",
                                         "거래일 4 일 \u003c 5 일: 데이터 부족",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
@@ -1017,6 +995,7 @@
                                           "반입 감소"
                                       ],
                           "notes":  [
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-11",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
                           "grades":  [
@@ -1108,116 +1087,116 @@
                       },
                       {
                           "variety":  "미시마",
-                          "days":  4,
-                          "last_date":  "2026-12-11",
-                          "prev_date":  "2026-12-10",
-                          "boxes":  76,
-                          "avg_change_amount":  4315,
-                          "avg_change_pct":  7.86,
-                          "compared_grades":  6,
+                          "days":  5,
+                          "last_date":  "2026-12-12",
+                          "prev_date":  "2026-12-11",
+                          "boxes":  80,
+                          "avg_change_amount":  -12304,
+                          "avg_change_pct":  -18.37,
+                          "compared_grades":  7,
                           "band_avg_pct":  null,
                           "band_hilo_pct":  null,
-                          "price_index":  126.8,
-                          "elasticity_3d":  -0.09,
+                          "price_index":  103,
+                          "elasticity_3d":  -0.13,
                           "elasticity_points":  3,
-                          "volume_3d_vs_period":  1.05,
-                          "spread_big_small_pct":  35.7,
-                          "spread_big_small_period_mean_pct":  40.1,
-                          "spread_sang_botong_x":  2.33,
+                          "volume_3d_vs_period":  0.5,
+                          "spread_big_small_pct":  29.8,
+                          "spread_big_small_period_mean_pct":  38,
+                          "spread_sang_botong_x":  2.04,
                           "site_trend":  "보합세",
-                          "score":  1,
+                          "score":  -0.5,
                           "signal":  "관망",
                           "reasons":  [
-                                          "전일比 상승"
+                                          "전일比 하락",
+                                          "반입 감소"
                                       ],
                           "notes":  [
-                                        "거래일 4 일 \u003c 5 일: 데이터 부족",
                                         "대·소과 격차 축소 → 소과 출하 상대 유리"
                                     ],
                           "grades":  [
                                          {
                                              "key":  "20kg P박스|3단",
                                              "grade":  "3단",
-                                             "avg":  85900,
-                                             "obs":  2,
-                                             "period_avg_low":  70600,
+                                             "avg":  62900,
+                                             "obs":  3,
+                                             "period_avg_low":  62900,
                                              "period_avg_high":  85900,
-                                             "band_avg_pct":  100,
-                                             "period_min":  63300,
+                                             "band_avg_pct":  0,
+                                             "period_min":  62900,
                                              "period_max":  85900,
-                                             "band_hilo_pct":  100
+                                             "band_hilo_pct":  0
                                          },
                                          {
                                              "key":  "20kg P박스|4단",
                                              "grade":  "4단",
-                                             "avg":  73900,
-                                             "obs":  3,
+                                             "avg":  62900,
+                                             "obs":  4,
                                              "period_avg_low":  60391,
                                              "period_avg_high":  73900,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  18.572803316307645,
                                              "period_min":  50900,
                                              "period_max":  73900,
-                                             "band_hilo_pct":  100
+                                             "band_hilo_pct":  52.173913043478258
                                          },
                                          {
                                              "key":  "20kg P박스|6단",
                                              "grade":  "6단",
-                                             "avg":  63900,
-                                             "obs":  3,
-                                             "period_avg_low":  51158,
+                                             "avg":  50000,
+                                             "obs":  4,
+                                             "period_avg_low":  50000,
                                              "period_avg_high":  63900,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  0,
                                              "period_min":  49900,
                                              "period_max":  63900,
-                                             "band_hilo_pct":  100
+                                             "band_hilo_pct":  0.7142857142857143
                                          },
                                          {
                                              "key":  "20kg P박스|상",
                                              "grade":  "상",
-                                             "avg":  48133,
-                                             "obs":  3,
+                                             "avg":  40076,
+                                             "obs":  4,
                                              "period_avg_low":  33324,
                                              "period_avg_high":  48133,
-                                             "band_avg_pct":  100,
+                                             "band_avg_pct":  45.593895604024581,
                                              "period_min":  19000,
                                              "period_max":  59000,
-                                             "band_hilo_pct":  72.8325
+                                             "band_hilo_pct":  52.690000000000005
                                          },
                                          {
                                              "key":  "20kg P박스|5단",
                                              "grade":  "5단",
-                                             "avg":  72200,
-                                             "obs":  3,
-                                             "period_avg_low":  57667,
+                                             "avg":  50000,
+                                             "obs":  4,
+                                             "period_avg_low":  50000,
                                              "period_avg_high":  72200,
-                                             "band_avg_pct":  100,
-                                             "period_min":  52900,
+                                             "band_avg_pct":  0,
+                                             "period_min":  50000,
                                              "period_max":  72200,
-                                             "band_hilo_pct":  100
+                                             "band_hilo_pct":  0
                                          },
                                          {
                                              "key":  "20kg P박스|7단",
                                              "grade":  "7단",
-                                             "avg":  53900,
-                                             "obs":  3,
-                                             "period_avg_low":  48065,
+                                             "avg":  46900,
+                                             "obs":  4,
+                                             "period_avg_low":  46900,
                                              "period_avg_high":  53900,
-                                             "band_avg_pct":  100,
-                                             "period_min":  47000,
+                                             "band_avg_pct":  0,
+                                             "period_min":  46900,
                                              "period_max":  53900,
-                                             "band_hilo_pct":  100
+                                             "band_hilo_pct":  0
                                          },
                                          {
                                              "key":  "20kg P박스|보통",
                                              "grade":  "보통",
-                                             "avg":  20650,
-                                             "obs":  3,
+                                             "avg":  19676,
+                                             "obs":  4,
                                              "period_avg_low":  16393,
                                              "period_avg_high":  20910,
-                                             "band_avg_pct":  94.24396723489042,
-                                             "period_min":  15300,
+                                             "band_avg_pct":  72.680982953287582,
+                                             "period_min":  15100,
                                              "period_max":  25100,
-                                             "band_hilo_pct":  54.591836734693878
+                                             "band_hilo_pct":  45.76
                                          }
                                      ]
                       },
@@ -1246,7 +1225,7 @@
                                           "전일比 상승"
                                       ],
                           "notes":  [
-                                        "최신일(2026-12-11) 미거래, 마지막 거래 2026-12-01",
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-12-01",
                                         "거래일 2 일 \u003c 5 일: 데이터 부족"
                                     ],
                           "grades":  [
@@ -1337,7 +1316,7 @@
 
                                       ],
                           "notes":  [
-                                        "최신일(2026-12-11) 미거래, 마지막 거래 2026-11-28",
+                                        "최신일(2026-12-12) 미거래, 마지막 거래 2026-11-28",
                                         "거래일 1 일 \u003c 5 일: 데이터 부족"
                                     ],
                           "grades":  [
