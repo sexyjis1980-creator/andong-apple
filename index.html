@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>안동청과 사과 출하 타이밍 대시보드</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s1-wash: rgba(37,125,224,0.14); --s2: #f47230;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
+  --up: #c62828; --down: #1757ac;            /* 시세표 관례: 오름=빨강, 내림=파랑 (항상 +/− 부호 동반) */
+  --chip: #f1f1f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s1-wash: rgba(51,140,237,0.20); --s2: #e76624;
+    --up: #ff7b7b; --down: #6aabf1; --chip: #262626;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 12px 12px calc(28px + env(safe-area-inset-bottom)); }
+header h1 { font-size: 19px; margin: 6px 0 2px; letter-spacing: -0.3px; }
+header p { margin: 0; color: var(--ink-2); font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 12px; }
+.card h2 { font-size: 14px; margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
+label.lbl { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+select { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { border: 1px solid var(--border); background: var(--chip); color: var(--ink); border-radius: 999px; padding: 7px 13px;
+  font: inherit; font-size: 14px; min-height: 36px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.chip:disabled { opacity: .35; cursor: default; }
+
+.hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero .price { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+.delta { font-weight: 600; font-variant-numeric: tabular-nums; }
+.delta.up { color: var(--up); } .delta.down { color: var(--down); } .delta.flat { color: var(--ink-2); }
+.sub { color: var(--ink-2); font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.stat { background: var(--page); border-radius: 10px; padding: 8px 10px; }
+.stat b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11px; color: var(--ink-2); }
+
+/* 밴드 게이지 */
+.gauge { position: relative; height: 54px; margin: 6px 4px 0; }
+.gauge .track { position: absolute; left: 0; right: 0; top: 22px; height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, var(--down) 0%, var(--grid) 50%, var(--up) 100%); opacity: .35; }
+.gauge .avgband { position: absolute; top: 22px; height: 10px; border-radius: 5px; background: var(--s1-wash);
+  outline: 2px solid var(--s1); outline-offset: -2px; }
+.gauge .needle { position: absolute; top: 14px; width: 4px; height: 26px; margin-left: -2px; border-radius: 2px; background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface); }
+.gauge .needle-lbl { position: absolute; top: -4px; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.gauge .end { position: absolute; top: 36px; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.gauge .end.l { left: 0; } .gauge .end.r { right: 0; text-align: right; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; vertical-align: -1px; margin-right: 4px; }
+.sw-needle { width: 4px; height: 12px; background: var(--ink); border-radius: 2px; }
+.sw-band { width: 16px; height: 9px; background: var(--s1-wash); outline: 2px solid var(--s1); outline-offset: -2px; border-radius: 3px; }
+
+/* 신호등 */
+.signal { display: flex; align-items: center; gap: 12px; }
+.lights { display: flex; gap: 6px; background: #222; padding: 6px 8px; border-radius: 22px; }
+.lights span { width: 22px; height: 22px; border-radius: 50%; background: #444; opacity: .35; }
+.lights .g.on { background: var(--good); opacity: 1; box-shadow: 0 0 10px var(--good); }
+.lights .y.on { background: var(--warn); opacity: 1; box-shadow: 0 0 10px var(--warn); }
+.lights .r.on { background: var(--crit); opacity: 1; box-shadow: 0 0 10px var(--crit); }
+.signal .word { font-size: 24px; font-weight: 800; }
+.signal .score { font-size: 12px; color: var(--ink-2); }
+ul.guide { margin: 12px 0 0; padding-left: 18px; }
+ul.guide li { margin: 4px 0; }
+.reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.reasons span { font-size: 12px; background: var(--page); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+
+/* 차트 */
+.chart-title { font-size: 13px; font-weight: 600; margin: 4px 0 0; }
+.chart-sub { font-size: 11px; color: var(--ink-2); margin: 0 0 2px; }
+svg.chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+svg text { font-family: inherit; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(0,0,0,.15); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.45;
+  white-space: nowrap; display: none; z-index: 5; font-variant-numeric: tabular-nums; }
+.chart-wrap { position: relative; }
+.toggle { background: none; border: none; color: var(--s1); font: inherit; font-size: 13px; padding: 6px 0; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink-2); font-weight: 600; }
+
+/* 전 품종 요약 */
+.vlist { display: grid; gap: 6px; }
+.vrow { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px;
+  background: var(--page); border: 1px solid transparent; cursor: pointer; font: inherit; color: inherit; text-align: left; width: 100%; }
+.vrow.sel { border-color: var(--ink); }
+.vrow .nm { font-weight: 600; } .vrow .nm small { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; white-space: nowrap; }
+.badge.good { background: var(--good); } .badge.warn { background: var(--warn); color: #0b0b0b; } .badge.crit { background: var(--crit); }
+
+.copy { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 14px;
+  font: inherit; font-size: 16px; font-weight: 700; background: #fee500; color: #191919; box-shadow: 0 6px 18px rgba(0,0,0,.18); cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #191919; color: #fff; padding: 10px 16px;
+  border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+.toast.show { opacity: 1; }
+.err { background: #fff3f3; color: #8a1c1c; border-color: #f3c2c2; }
+footer { color: var(--ink-2); font-size: 11px; margin-top: 16px; line-height: 1.6; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🍎 안동청과 사과 출하 타이밍</h1>
+    <p id="period">데이터 불러오는 중…</p>
+  </header>
+
+  <section class="card" aria-label="품종·등급 선택">
+    <label class="lbl" for="variety">품종</label>
+    <select id="variety"></select>
+    <div class="chips" id="grades" role="group" aria-label="등급"></div>
+  </section>
+
+  <section class="card" id="summary" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>기간 내 가격 밴드 위치</h2>
+    <div id="gauge"></div>
+  </section>
+
+  <section class="card">
+    <h2>출하 신호</h2>
+    <div id="signal"></div>
+  </section>
+
+  <section class="card">
+    <h2>일자별 추이</h2>
+    <div class="chart-wrap" id="charts"></div>
+    <button class="toggle" id="tableToggle" aria-expanded="false">표로 보기 ▾</button>
+    <div id="tableView" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2 id="allTitle">전 품종 신호 한눈에</h2>
+    <div class="vlist" id="allList"></div>
+  </section>
+
+  <button class="copy" id="copyBtn">💬 요약 브리핑 복사</button>
+
+  <footer>
+    출처: <a href="https://www.andongff.com/bbs/board.php?bo_table=price_2026" target="_blank" rel="noopener">andongff.com 일일시세표</a>.
+    단위 원/상자(20kg P박스). 출하 신호는 누적 시세·반입량으로 계산한 참고 지표이며, 실제 출하 결정은 산지 사정·저장 여건과 함께 판단하세요.
+    <br>갱신: <code>powershell -ExecutionPolicy Bypass -File scripts\Run-All.ps1 -StartId &lt;최신 wr_id&gt;</code>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const GRADE_ORDER = ['2단','3단','4단','5단','6단','7단','8단','상','보통'];
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n == null || isNaN(n) ? '-' : Math.round(n).toLocaleString('ko-KR');
+const sgn = (n, d = 0, suf = '') => n == null || isNaN(n) ? '-' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n).toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: d }) + suf;
+const dcls = (n) => n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+const md = (iso) => { const [, m, d] = iso.split('-'); return `${+m}/${+d}`; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+
+let H, DAYS, LAST, VARS, state = { v: null, g: null };
+
+async function loadData() {
+  try {
+    const r = await fetch('data/andong_apple_history.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch (e) {
+    // file:// 로 열었을 때: data/andong_apple_history.js (window.APPLE_HISTORY) 사용
+    return await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'data/andong_apple_history.js';
+      s.onload = () => window.APPLE_HISTORY ? res(window.APPLE_HISTORY) : rej(new Error('APPLE_HISTORY 없음'));
+      s.onerror = () => rej(new Error('데이터 파일을 찾지 못했습니다'));
+      document.head.appendChild(s);
+    });
+  }
+}
+
+/* ---------- 데이터 접근 ---------- */
+function rowOf(day, v, g) { return day.rows.find((r) => r.variety === v && r.grade === g && r.avg != null) || null; }
+function boxesOf(day, v) { const b = day.boxes_by_table_variety; return b && b[v] != null ? +b[v] : null; }
+function gradesOf(v) {
+  const set = new Set();
+  DAYS.forEach((d) => d.rows.forEach((r) => { if (r.variety === v) set.add(r.grade); }));
+  return GRADE_ORDER.filter((g) => set.has(g)).concat([...set].filter((g) => !GRADE_ORDER.includes(g)));
+}
+function defaultGrade(v) {
+  const gs = gradesOf(v);
+  const cnt = (g) => DAYS.filter((d) => rowOf(d, v, g)).length;
+  for (const g of ['5단', '4단', '6단', '3단']) if (gs.includes(g) && cnt(g) >= 3) return g;
+  return gs.slice().sort((a, b) => cnt(b) - cnt(a))[0];
+}
+
+/* ---------- 지표 계산 ---------- */
+function analyze(v, g) {
+  const pts = DAYS.map((d) => ({ d, row: rowOf(d, v, g), boxes: boxesOf(d, v) }));
+  const obs = pts.filter((p) => p.row);
+  if (!obs.length) return null;
+  const cur = obs[obs.length - 1], prev = obs.length > 1 ? obs[obs.length - 2] : null;
+  const stale = cur.d.date !== LAST.date;
+  const pMax = Math.max(...obs.map((p) => p.row.max)), pMin = Math.min(...obs.map((p) => p.row.min));
+  const aHi = Math.max(...obs.map((p) => p.row.avg)), aLo = Math.min(...obs.map((p) => p.row.avg));
+  const bandHL = pMax > pMin ? (cur.row.avg - pMin) / (pMax - pMin) * 100 : null;
+  const bandAvg = aHi > aLo ? (cur.row.avg - aLo) / (aHi - aLo) * 100 : null;
+  const chgAmt = prev ? cur.row.avg - prev.row.avg : null;
+  const chgPct = prev ? (cur.row.avg / prev.row.avg - 1) * 100 : null;
+
+  // 반입량: 토요일은 반입이 구조적으로 적어 제외하고 비교
+  const vol = pts.filter((p) => p.boxes != null && p.boxes > 0);
+  const volWk = vol.filter((p) => p.d.weekday !== '토');
+  const recent3 = volWk.slice(-3);
+  const volRatio = volWk.length >= 5 && recent3.length ? mean(recent3.map((p) => p.boxes)) / mean(volWk.map((p) => p.boxes)) : null;
+  const volTrend = recent3.length >= 2 ? (recent3[recent3.length - 1].boxes / recent3[0].boxes - 1) * 100 : null;
+
+  // 최근 3일 탄력성 (ΔlnP / ΔlnQ, 원점 회귀)
+  let num = 0, den = 0, used = 0;
+  const eo = obs.filter((p) => p.boxes > 0).slice(-4);
+  for (let i = 1; i < eo.length; i++) {
+    const dq = Math.log(eo[i].boxes / eo[i - 1].boxes), dp = Math.log(eo[i].row.avg / eo[i - 1].row.avg);
+    if (Math.abs(dq) < 0.02) continue;
+    num += dp * dq; den += dq * dq; used++;
+  }
+  const elast = den > 0 ? num / den : null;
+
+  // 대과(≥300g) / 소과(<220g) 스프레드
+  const spreadOn = (day) => {
+    const rs = day.rows.filter((r) => r.variety === v && r.avg);
+    const big = rs.filter((r) => r.fruit_weight_g >= 300).map((r) => r.avg);
+    const small = rs.filter((r) => r.fruit_weight_g && r.fruit_weight_g < 220).map((r) => r.avg);
+    return big.length && small.length ? (mean(big) / mean(small) - 1) * 100 : null;
+  };
+  const spNow = spreadOn(cur.d);
+  const spHist = DAYS.map(spreadOn).filter((x) => x != null);
+  const spMean = mean(spHist);
+
+  // 점수 -> 신호
+  let score = 0; const reasons = [];
+  if (chgPct != null) { if (chgPct >= 3) { score += 1; reasons.push('전일 대비 상승'); } else if (chgPct <= -3) { score -= 1; reasons.push('전일 대비 하락'); } }
+  if (bandAvg != null && obs.length >= 5) { if (bandAvg >= 70) { score += 1; reasons.push('기간 상단권'); } else if (bandAvg <= 30) { score -= 1; reasons.push('기간 하단권'); } }
+  if (volRatio != null) {
+    if (volRatio >= 1.15 && (chgPct == null || chgPct < 0 || (elast != null && elast < -0.2))) { score -= 1; reasons.push('반입 증가 압력'); }
+    else if (volRatio <= 0.85) { score += 0.5; reasons.push('반입 감소'); }
+  }
+  const trend = cur.row.trend || '';
+  if (/강보합|오름|상승/.test(trend)) score += 0.5; else if (/약보합|내림|하락|약세/.test(trend)) score -= 0.5;
+  let signal;
+  if (obs.length < 5) signal = '관망';
+  else if (stale && score > 0) signal = '관망';
+  else signal = score >= 1.5 ? '적기' : score <= -1 ? '주의' : '관망';
+
+  return { v, g, pts, obs, cur, prev, stale, pMax, pMin, aHi, aLo, bandHL, bandAvg, chgAmt, chgPct, vol, volRatio, volTrend,
+           recent3, elast, elastN: used, spNow, spMean, score, reasons, signal, trend };
+}
+
+function guideFor(a) {
+  const out = [];
+  const pos = a.bandAvg == null ? '' : a.bandAvg >= 70 ? '상단권' : a.bandAvg <= 30 ? '하단권' : '중간권';
+  if (a.signal === '적기') out.push(`평균단가가 기간 ${pos}(${Math.round(a.bandAvg)}%)이고 흐름이 좋습니다. 선별을 마친 ${a.g} 물량은 다음 경매에 우선 출하를 권합니다.`);
+  else if (a.signal === '주의') out.push(`가격이 약세${pos ? `(기간 ${pos} ${Math.round(a.bandAvg)}%)` : ''}입니다. 저장 여건이 되면 출하를 1~2일 미루고, 꼭 내야 하면 상위 등급 위주로 소량 분산 출하하세요.`);
+  else out.push(`뚜렷한 방향이 없습니다${pos ? `(기간 ${pos} ${Math.round(a.bandAvg)}%)` : ''}. 다음 1~2회 경매 시세를 확인하며 물량을 나눠 출하하세요.`);
+  if (a.stale) out.push(`최근 거래일(${md(LAST.date)})에는 ${a.v} ${a.g} 거래가 없었습니다. 마지막 거래는 ${md(a.cur.d.date)}입니다.`);
+  if (a.obs.length < 5) out.push(`누적 거래일이 ${a.obs.length}일뿐이라 신호 신뢰도가 낮습니다.`);
+  if (a.volRatio != null) {
+    if (a.volRatio >= 1.15) out.push(`최근 3거래일 반입이 기간 평균의 ${Math.round(a.volRatio * 100)}%로 많습니다. 물량이 몰리는 날은 피하는 게 좋습니다.`);
+    else if (a.volRatio <= 0.85) out.push(`최근 3거래일 반입이 기간 평균의 ${Math.round(a.volRatio * 100)}%로 줄었습니다. 물량이 적을 때 가격이 버티는지 확인하세요.`);
+  }
+  if (a.elast != null && a.elastN >= 2) {
+    if (a.elast < -0.5) out.push(`반입량에 가격이 민감하게 반응합니다(탄력성 ${a.elast.toFixed(2)}). 물량이 늘어나는 날 출하는 불리할 수 있습니다.`);
+    else if (Math.abs(a.elast) < 0.2) out.push(`최근 3일은 반입량 변화에 가격이 크게 흔들리지 않았습니다(탄력성 ${a.elast.toFixed(2)}).`);
+  }
+  if (a.spNow != null && a.spMean) {
+    if (a.spNow > a.spMean * 1.1) out.push(`대과(2~4단)와 소과(6~8단) 가격 차이가 ${Math.round(a.spNow)}%로 기간 평균(${Math.round(a.spMean)}%)보다 큽니다. 대과를 따로 선별해 내는 게 유리합니다.`);
+    else if (a.spNow < a.spMean * 0.9) out.push(`대·소과 가격 차이가 ${Math.round(a.spNow)}%로 기간 평균(${Math.round(a.spMean)}%)보다 좁습니다. 소과도 함께 내기 괜찮은 시점입니다.`);
+  }
+  // 요일별 반입 패턴(토요일 제외)
+  const byW = {};
+  a.vol.filter((p) => p.d.weekday !== '토').forEach((p) => { (byW[p.d.weekday] = byW[p.d.weekday] || []).push(p.boxes); });
+  const ws = Object.entries(byW).filter(([, xs]) => xs.length >= 2).map(([w, xs]) => [w, mean(xs)]);
+  if (ws.length >= 3) {
+    ws.sort((x, y) => x[1] - y[1]);
+    out.push(`기간 중 평일 반입이 가장 적은 요일은 ${ws[0][0]}요일(평균 ${fmt(ws[0][1])}상자), 가장 많은 요일은 ${ws[ws.length - 1][0]}요일(평균 ${fmt(ws[ws.length - 1][1])}상자)이었습니다.`);
+  }
+  return out;
+}
+
+/* ---------- 렌더 ---------- */
+const SIG_CLS = { '적기': 'good', '관망': 'warn', '주의': 'crit' };
+const SIG_ICON = { '적기': '🟢', '관망': '🟡', '주의': '🔴' };
+
+function renderSelectors() {
+  const sel = $('variety');
+  sel.innerHTML = VARS.map((x) => `<option value="${esc(x.v)}">${esc(x.v)}  · 누적 ${fmt(x.total)}상자${x.lastDate !== LAST.date ? ` (마지막 ${md(x.lastDate)})` : ''}</option>`).join('');
+  sel.value = state.v;
+  sel.onchange = () => { state.v = sel.value; state.g = defaultGrade(state.v); renderAll(); };
+}
+function renderGrades() {
+  const gs = gradesOf(state.v);
+  $('grades').innerHTML = gs.map((g) => `<button class="chip" aria-pressed="${g === state.g}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  $('grades').querySelectorAll('.chip').forEach((b) => b.onclick = () => { state.g = b.dataset.g; renderAll(); });
+}
+
+function renderSummary(a) {
+  const fw = a.cur.row.fruit_weight_g ? ` · 과중 ${a.cur.row.fruit_weight_g}g 이상` : '';
+  $('summary').innerHTML = `
+    <div class="sub">${esc(a.v)} ${esc(a.g)} · ${esc(a.cur.row.spec)}${fw} · ${md(a.cur.d.date)}(${a.cur.d.weekday}) 기준</div>
+    <div class="hero"><span class="price">${fmt(a.cur.row.avg)}원</span>
+      <span class="delta ${dcls(a.chgAmt)}">${a.chgAmt == null ? '비교 불가' : `${sgn(a.chgAmt)}원 (${sgn(a.chgPct, 1, '%')})`}</span></div>
+    <div class="sub">직전 거래일${a.prev ? ` ${md(a.prev.d.date)}` : ''} 대비 평균단가 · 시장 등락: ${esc(a.trend || '-')}</div>
+    <div class="stats">
+      <div class="stat"><span>당일 최고가</span><b>${fmt(a.cur.row.max)}</b></div>
+      <div class="stat"><span>당일 최저가</span><b>${fmt(a.cur.row.min)}</b></div>
+      <div class="stat"><span>${esc(a.v)} 반입</span><b>${fmt(a.cur.boxes)}상자</b></div>
+    </div>`;
+}
+
+function renderGauge(a) {
+  const span = a.pMax - a.pMin || 1;
+  const x = (val) => Math.max(0, Math.min(100, (val - a.pMin) / span * 100));
+  const nx = x(a.cur.row.avg);
+  const align = nx < 12 ? 'translateX(-10%)' : nx > 88 ? 'translateX(-90%)' : 'translateX(-50%)';
+  $('gauge').innerHTML = `
+    <div class="gauge" role="img" aria-label="기간 최저가 ${fmt(a.pMin)}원, 최고가 ${fmt(a.pMax)}원 사이에서 현재 평균단가 ${fmt(a.cur.row.avg)}원은 ${Math.round(a.bandHL)}% 위치">
+      <div class="track"></div>
+      <div class="avgband" style="left:${x(a.aLo)}%;width:${Math.max(1, x(a.aHi) - x(a.aLo))}%"></div>
+      <div class="needle" style="left:${nx}%"></div>
+      <div class="needle-lbl" style="left:${nx}%;transform:${align}">${fmt(a.cur.row.avg)}원 · ${Math.round(a.bandHL)}%</div>
+      <div class="end l">최저가<br>${fmt(a.pMin)}</div>
+      <div class="end r">최고가<br>${fmt(a.pMax)}</div>
+    </div>
+    <div class="stats" style="margin-top:22px">
+      <div class="stat"><span>최고·최저가 밴드</span><b>${a.bandHL == null ? '-' : Math.round(a.bandHL) + '%'}</b></div>
+      <div class="stat"><span>평균단가 밴드</span><b>${a.bandAvg == null ? '-' : Math.round(a.bandAvg) + '%'}</b></div>
+      <div class="stat"><span>거래일 수</span><b>${a.obs.length}일</b></div>
+    </div>
+    <div class="legend"><span><i class="sw-needle"></i>현재 평균단가</span><span><i class="sw-band"></i>기간 평균단가 범위 ${fmt(a.aLo)}~${fmt(a.aHi)}</span></div>
+    <p class="sub" style="margin:6px 0 0">기간 ${md(DAYS[0].date)}~${md(LAST.date)} 중 이 등급이 거래된 날의 최저가·최고가·평균단가 기준</p>`;
+}
+
+function renderSignal(a) {
+  const on = (k) => a.signal === k ? 'on' : '';
+  $('signal').innerHTML = `
+    <div class="signal">
+      <div class="lights" aria-hidden="true"><span class="g ${on('적기')}"></span><span class="y ${on('관망')}"></span><span class="r ${on('주의')}"></span></div>
+      <div><div class="word">${SIG_ICON[a.signal]} ${a.signal}</div><div class="score">점수 ${a.score > 0 ? '+' : ''}${a.score} (≥1.5 적기 · ≤−1 주의)</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>최근3일 반입/평균</span><b>${a.volRatio == null ? '-' : Math.round(a.volRatio * 100) + '%'}</b></div>
+      <div class="stat"><span>최근3일 반입 추세</span><b>${a.volTrend == null ? '-' : sgn(a.volTrend, 0, '%')}</b></div>
+      <div class="stat"><span>가격 탄력성</span><b>${a.elast == null ? '-' : a.elast.toFixed(2)}</b></div>
+    </div>
+    ${a.reasons.length ? `<div class="reasons">${a.reasons.map((r) => `<span>${esc(r)}</span>`).join('')}</div>` : ''}
+    <ul class="guide">${guideFor(a).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <p class="sub" style="margin:8px 0 0">반입 비교는 토요일 제외 평일 기준. 탄력성 = 최근 3번의 거래일 변화에서 가격 변화율 ÷ 반입량 변화율(음수면 물량↑ 가격↓).</p>`;
+}
+
+/* 차트: 가격(평균단가 + 최저~최고 범위)과 반입량을 위아래 두 장으로(이중축 대신 x축 공유) */
+function renderCharts(a) {
+  const W = 456, L = 46, R = 10, n = DAYS.length, pw = W - L - R;
+  const xi = (i) => L + (n === 1 ? pw / 2 : i * pw / (n - 1));
+  const nice = (mx) => { const p = Math.pow(10, Math.floor(Math.log10(mx))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= mx) return m * p; return 10 * p; };
+  const tickStep = Math.ceil(n / 6);
+  const xLabels = (y0) => DAYS.map((d, i) => (i % tickStep === 0 || i === n - 1) && !(i !== n - 1 && n - 1 - i < tickStep * 0.6)
+    ? `<text x="${xi(i)}" y="${y0}" text-anchor="${i === n - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" font-size="10" fill="var(--ink-2)">${md(d.date)}</text>` : '').join('');
+
+  // --- 가격 차트
+  const PH = 190, pt = 10, pb = 22, ph = PH - pt - pb;
+  const pMaxNice = nice(Math.max(...a.obs.map((p) => p.row.max)) * 1.02);
+  const py = (val) => pt + ph - val / pMaxNice * ph;
+  const ticks = [0, .25, .5, .75, 1].map((f) => f * pMaxNice);
+  let grid = ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${py(t)}" y2="${py(t)}" stroke="${t ? 'var(--grid)' : 'var(--axis)'}" stroke-width="1"/>
+    <text x="${L - 6}" y="${py(t) + 3.5}" text-anchor="end" font-size="10" fill="var(--ink-2)">${t >= 10000 ? (t / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : fmt(t)}</text>`).join('');
+  // 연속 구간별 경로(거래 없는 날은 끊김)
+  const segs = []; let seg = [];
+  a.pts.forEach((p, i) => { if (p.row) seg.push([i, p.row]); else if (seg.length) { segs.push(seg); seg = []; } });
+  if (seg.length) segs.push(seg);
+  const area = segs.map((s) => s.length < 2 ? '' : `<path d="M${s.map(([i, r]) => `${xi(i)},${py(r.max)}`).join('L')}L${s.slice().reverse().map(([i, r]) => `${xi(i)},${py(r.min)}`).join('L')}Z" fill="var(--s1-wash)"/>`).join('');
+  const line = segs.map((s) => `<path d="M${s.map(([i, r]) => `${xi(i)},${py(r.avg)}`).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  const ci = a.pts.indexOf(a.cur);
+  // 앞뒤로 거래가 끊긴 단독 거래일만 점으로, 마지막 거래일은 강조점
+  const dots = segs.filter((s) => s.length === 1).map(([[i, r]]) => `<circle cx="${xi(i)}" cy="${py(r.avg)}" r="3" fill="var(--s1)"/>`).join('')
+    + `<circle cx="${xi(ci)}" cy="${py(a.cur.row.avg)}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  const endLbl = `<text x="${Math.min(xi(ci), W - R - 2)}" y="${py(a.cur.row.avg) - 9}" text-anchor="${xi(ci) > W - 60 ? 'end' : 'middle'}" font-size="11" font-weight="700" fill="var(--ink)">${fmt(a.cur.row.avg)}</text>`;
+
+  // --- 반입 차트
+  const VH = 130, vt = 8, vb = 22, vh = VH - vt - vb;
+  const vMax = nice(Math.max(1, ...a.pts.map((p) => p.boxes || 0)) * 1.05);
+  const vy = (val) => vt + vh - val / vMax * vh;
+  const bw = Math.max(3, Math.min(12, pw / n - 3));
+  const vgrid = [0, .5, 1].map((f) => f * vMax).map((t) => `<line x1="${L}" x2="${W - R}" y1="${vy(t)}" y2="${vy(t)}" stroke="${t ? 'var(--grid)' : 'var(--axis)'}"/>
+    <text x="${L - 6}" y="${vy(t) + 3.5}" text-anchor="end" font-size="10" fill="var(--ink-2)">${fmt(t)}</text>`).join('');
+  const bars = a.pts.map((p, i) => {
+    if (!p.boxes) return '';
+    const y = vy(p.boxes), h = vt + vh - y, r = Math.min(4, bw / 2, h);
+    const x0 = xi(i) - bw / 2, sat = p.d.weekday === '토';
+    // 위쪽만 둥근 막대(기준선 쪽은 각짐)
+    return `<path d="M${x0},${vt + vh}V${y + r}Q${x0},${y} ${x0 + r},${y}H${x0 + bw - r}Q${x0 + bw},${y} ${x0 + bw},${y + r}V${vt + vh}Z" fill="var(--s2)" ${sat ? 'fill-opacity="0.45"' : ''}/>`;
+  }).join('');
+
+  $('charts').innerHTML = `
+    <p class="chart-title">${esc(a.v)} ${esc(a.g)} 평균단가 (원/상자)</p>
+    <p class="chart-sub">선: 평균단가 · 음영: 당일 최저~최고가 · 끊김: 거래 없음</p>
+    <svg class="chart" id="pc" viewBox="0 0 ${W} ${PH}" role="img" aria-label="${esc(a.v)} ${esc(a.g)} 일자별 평균단가 추이">
+      ${grid}${area}${line}${dots}${endLbl}${xLabels(PH - 6)}
+      <line id="pcX" y1="${pt}" y2="${pt + ph}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    </svg>
+    <p class="chart-title" style="margin-top:10px">${esc(a.v)} 반입량 (상자)</p>
+    <p class="chart-sub">연한 막대는 토요일(반입이 구조적으로 적음)</p>
+    <svg class="chart" id="vc" viewBox="0 0 ${W} ${VH}" role="img" aria-label="${esc(a.v)} 일자별 반입상자 추이">
+      ${vgrid}${bars}${xLabels(VH - 6)}
+      <line id="vcX" y1="${vt}" y2="${vt + vh}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    </svg>
+    <div class="tip" id="tip"></div>`;
+
+  // 호버/터치: 두 차트 공통 십자선 + 툴팁
+  const wrap = $('charts'), tip = $('tip');
+  const show = (ev, svg) => {
+    const rc = svg.getBoundingClientRect();
+    const sx = (ev.clientX - rc.left) / rc.width * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round((sx - L) / (pw / Math.max(1, n - 1)))));
+    const p = a.pts[i];
+    ['pcX', 'vcX'].forEach((id) => { const l = $(id); l.setAttribute('x1', xi(i)); l.setAttribute('x2', xi(i)); l.setAttribute('visibility', 'visible'); });
+    tip.innerHTML = `<b>${md(p.d.date)}(${p.d.weekday})</b><br>` + (p.row
+      ? `평균 ${fmt(p.row.avg)}원<br>최고 ${fmt(p.row.max)} · 최저 ${fmt(p.row.min)}<br>등락 ${esc(p.row.trend || '-')}`
+      : '이 등급 거래 없음') + `<br>반입 ${p.boxes ? fmt(p.boxes) + '상자' : '-'}`;
+    tip.style.display = 'block';
+    const wr = wrap.getBoundingClientRect();
+    let left = rc.left - wr.left + xi(i) / W * rc.width + 12;
+    if (left + tip.offsetWidth > wr.width) left -= tip.offsetWidth + 24;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.style.top = (ev.clientY - wr.top - tip.offsetHeight / 2) + 'px';
+  };
+  const hide = () => { tip.style.display = 'none'; ['pcX', 'vcX'].forEach((id) => $(id).setAttribute('visibility', 'hidden')); };
+  ['pc', 'vc'].forEach((id) => { const s = $(id); s.addEventListener('pointermove', (e) => show(e, s)); s.addEventListener('pointerdown', (e) => show(e, s)); s.addEventListener('pointerleave', hide); });
+
+  // 표 보기
+  $('tableView').innerHTML = `<table><thead><tr><th>날짜</th><th>평균단가</th><th>최고</th><th>최저</th><th>반입</th></tr></thead><tbody>${
+    a.pts.slice().reverse().map((p) => `<tr><td>${md(p.d.date)}(${p.d.weekday})</td><td>${p.row ? fmt(p.row.avg) : '-'}</td><td>${p.row ? fmt(p.row.max) : '-'}</td><td>${p.row ? fmt(p.row.min) : '-'}</td><td>${p.boxes ? fmt(p.boxes) : '-'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderAllList() {
+  $('allTitle').textContent = `전 품종 신호 한눈에 (대표 등급 · ${md(LAST.date)} 기준)`;
+  $('allList').innerHTML = VARS.map((x) => {
+    const a = analyze(x.v, defaultGrade(x.v));
+    if (!a) return '';
+    return `<button class="vrow ${x.v === state.v ? 'sel' : ''}" data-v="${esc(x.v)}">
+      <span class="nm">${esc(x.v)}<small>${esc(a.g)} ${fmt(a.cur.row.avg)}원${a.stale ? ` · ${md(a.cur.d.date)}` : ''}</small></span>
+      <span class="delta ${dcls(a.chgPct)}">${a.chgPct == null ? '-' : sgn(a.chgPct, 1, '%')}</span>
+      <span class="badge ${SIG_CLS[a.signal]}">${SIG_ICON[a.signal]} ${a.signal}</span></button>`;
+  }).join('');
+  $('allList').querySelectorAll('.vrow').forEach((b) => b.onclick = () => {
+    state.v = b.dataset.v; state.g = defaultGrade(state.v); $('variety').value = state.v; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function briefing(a) {
+  const lines = [];
+  lines.push(`[🍎 안동청과 사과 시세 브리핑] ${md(LAST.date)}(${LAST.weekday})`);
+  lines.push(`전체 사과 반입 ${fmt(LAST.total_boxes)}상자`);
+  lines.push('');
+  lines.push(`■ ${a.v} ${a.g} (${md(a.cur.d.date)} 기준)`);
+  lines.push(`· 평균단가 ${fmt(a.cur.row.avg)}원 (직전일 대비 ${a.chgAmt == null ? '-' : `${sgn(a.chgAmt)}원, ${sgn(a.chgPct, 1, '%')}`})`);
+  lines.push(`· 당일 최고 ${fmt(a.cur.row.max)} / 최저 ${fmt(a.cur.row.min)}원`);
+  lines.push(`· 기간(${md(DAYS[0].date)}~${md(LAST.date)}) 최저 ${fmt(a.pMin)} ~ 최고 ${fmt(a.pMax)}원 중 ${Math.round(a.bandHL)}% 위치`);
+  lines.push(`· ${a.v} 반입 ${fmt(a.cur.boxes)}상자${a.volRatio != null ? ` (최근 3거래일 평균 = 기간 평균의 ${Math.round(a.volRatio * 100)}%)` : ''}`);
+  lines.push(`· 출하 신호: ${SIG_ICON[a.signal]} ${a.signal}`);
+  lines.push(`  → ${guideFor(a)[0]}`);
+  lines.push('');
+  lines.push('■ 품종별 신호 (대표 등급)');
+  VARS.forEach((x) => {
+    const b = analyze(x.v, defaultGrade(x.v));
+    if (!b || b.stale) return;
+    lines.push(`${SIG_ICON[b.signal]} ${b.v} ${b.g} ${fmt(b.cur.row.avg)}원 (${b.chgPct == null ? '-' : sgn(b.chgPct, 1, '%')}) ${b.signal}`);
+  });
+  lines.push('');
+  lines.push('※ 출처: 안동청과 일일시세표(andongff.com) · 신호는 참고용');
+  return lines.join('\n');
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok;
+  }
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+
+function renderAll() {
+  renderGrades();
+  const a = analyze(state.v, state.g);
+  if (!a) { $('summary').innerHTML = '<p>선택한 품종·등급의 거래 데이터가 없습니다.</p>'; return; }
+  renderSummary(a); renderGauge(a); renderSignal(a); renderCharts(a); renderAllList();
+  $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
+}
+
+$('tableToggle').onclick = () => {
+  const tv = $('tableView'), open = tv.hidden; tv.hidden = !open;
+  $('tableToggle').setAttribute('aria-expanded', open); $('tableToggle').textContent = open ? '표 닫기 ▴' : '표로 보기 ▾';
+};
+
+loadData().then((h) => {
+  H = h; DAYS = h.days.slice().sort((x, y) => x.date < y.date ? -1 : 1); LAST = DAYS[DAYS.length - 1];
+  const tot = {}, lastD = {};
+  DAYS.forEach((d) => {
+    const vs = new Set(d.rows.map((r) => r.variety));
+    vs.forEach((v) => { tot[v] = (tot[v] || 0) + (boxesOf(d, v) || 0); lastD[v] = d.date; });
+  });
+  VARS = Object.keys(tot).map((v) => ({ v, total: tot[v], lastDate: lastD[v] })).sort((x, y) => y.total - x.total);
+  $('period').textContent = `누적 ${md(DAYS[0].date)} ~ ${md(LAST.date)} · ${DAYS.length}거래일 · 품종 ${VARS.length}개`;
+  const q = new URLSearchParams(location.search);
+  state.v = VARS.some((x) => x.v === q.get('v')) ? q.get('v') : VARS[0].v;
+  state.g = gradesOf(state.v).includes(q.get('g')) ? q.get('g') : defaultGrade(state.v);
+  renderSelectors(); renderAll();
+}).catch((e) => {
+  $('summary').classList.add('err');
+  $('summary').innerHTML = `데이터를 불러오지 못했습니다 (${esc(e.message)}).<br>data 폴더에 andong_apple_history.json / .js 가 있는지 확인하고, scripts\\Serve.ps1 로 서버를 띄워 http://localhost:8000 으로 여세요.`;
+});
+</script>
+</body>
+</html>

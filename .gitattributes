@@ -1,0 +1,4 @@
+# 저장소에는 LF 로 저장 -> Windows 러너/로컬에서 줄바꿈만 다른 가짜 변경이 생기지 않게 함
+* text=auto
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
