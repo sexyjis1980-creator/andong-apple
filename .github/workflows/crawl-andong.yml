@@ -1,1 +1,63 @@
+name: Crawl Andong apple prices
 
+on:
+  schedule:
+    # GitHub cron 은 UTC 기준: 07:30 UTC = 16:30 KST (매일)
+    - cron: '30 7 * * *'
+  workflow_dispatch:
+    inputs:
+      max_days:
+        description: '최신 글부터 최대 몇 개의 시세일을 확인할지(누락분 따라잡기용, 1~60)'
+        required: false
+        default: '10'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crawl-andong
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Crawl latest price sheet
+        shell: powershell
+        env:
+          MAX_DAYS: ${{ inputs.max_days || '10' }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $days = 10
+          if ($env:MAX_DAYS -match '^\d+$') { $days = [Math]::Min(60, [Math]::Max(1, [int]$env:MAX_DAYS)) }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Update-Latest.ps1 -MaxDays $days
+          exit $LASTEXITCODE
+
+      - name: Commit & push if data changed
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'data/ 변경 없음 - 커밋하지 않음'
+            "- 커밋 없음(변경 없음)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          git diff --cached --stat
+          $kst = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'Korea Standard Time').ToString('yyyy-MM-dd')
+          git commit -m "data: update Andong apple prices ($kst KST)"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          for ($i = 1; $i -le 3; $i++) {
+            git pull --rebase origin $env:GITHUB_REF_NAME
+            git push origin HEAD:$env:GITHUB_REF_NAME
+            if ($LASTEXITCODE -eq 0) { "- 커밋·푸시 완료" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY; exit 0 }
+            Start-Sleep -Seconds (5 * $i)
+          }
+          exit 1
