@@ -3,7 +3,7 @@ name: Crawl Andong apple prices
 on:
   schedule:
     # GitHub cron 은 UTC 기준: 07:30 UTC = 16:30 KST (매일)
-    - cron: '30 6 * * *'
+    - cron: '0,30 1-6 * * 1-6'
   workflow_dispatch:
     inputs:
       max_days:
