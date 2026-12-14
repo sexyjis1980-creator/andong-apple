@@ -53,6 +53,9 @@ function Get-PostHtml([int]$id) {
 function ConvertFrom-PricePost([int]$id, [string]$html) {
     $titleM = [regex]::Match($html, '(?s)<span class="bo_v_tit">(.*?)</span>')
     $title = if ($titleM.Success) { ConvertFrom-HtmlText $titleM.Groups[1].Value } else { '' }
+    # 게시 시각(KST): <strong class="if_date">... 26-12-11 10:06</strong>
+    $pm = [regex]::Match($html, '(?s)class="if_date".*?(\d{2})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})')
+    $postedAt = if ($pm.Success) { '20{0}-{1}-{2}T{3}:{4}:00+09:00' -f $pm.Groups[1].Value, $pm.Groups[2].Value, $pm.Groups[3].Value, $pm.Groups[4].Value, $pm.Groups[5].Value } else { $null }
     $s = $html.IndexOf('id="bo_v_con"')
     if ($s -lt 0) { return @{ skip = "본문 없음(삭제/미존재)"; title = $title } }
     $e = $html.IndexOf('</section>', $s); if ($e -lt 0) { $e = $html.Length }
@@ -150,7 +153,8 @@ function ConvertFrom-PricePost([int]$id, [string]$html) {
         date           = $date
         weekday        = ([datetime]$date).ToString('ddd', [Globalization.CultureInfo]'ko-KR')
         wr_id          = $id
-        url            = "https://www.andongff.com/bbs/board.php?bo_table=$Board&wr_id=$id"
+        posted_at      = $postedAt
+        url          = "https://www.andongff.com/bbs/board.php?bo_table=$Board&wr_id=$id"
         title          = $title
         total_boxes    = $total
         variety_boxes  = $vb              # 본문 표기 그대로(기타 포함)
@@ -218,7 +222,7 @@ $doc = [ordered]@{
     source     = "https://www.andongff.com/bbs/board.php?bo_table=$Board"
     item       = '사과'
     unit       = '원/상자, 상자'
-    updated_at = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
+    updated_at = [DateTime]::UtcNow.AddHours(9).ToString('yyyy-MM-ddTHH:mm:ss') + '+09:00'   # KST (GitHub 러너는 UTC)
     day_count  = $dayList.Count
     days       = $dayList
 }
