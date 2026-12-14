@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>안동청과 사과 출하 타이밍 대시보드</title>
+<meta name="description" content="안동청과 일일시세표 기반 품종·등급별 사과 시세, 반입량, 출하 신호. 월~토 자동 업데이트.">
+<meta name="theme-color" content="#c62828">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍎%3C/text%3E%3C/svg%3E">
+<!-- 카카오톡·SNS 링크 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="안동청과 사과 시세">
+<meta property="og:title" content="🍎 안동청과 사과 시세 · 출하 타이밍">
+<meta property="og:description" content="품종·등급별 시세 흐름, 반입량, 출하 신호(적기·관망·주의) · 월~토 자동 업데이트">
+<meta property="og:url" content="https://beautiful-torrone-9f0df0.netlify.app/">
+<meta property="og:image" content="https://beautiful-torrone-9f0df0.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root {
   color-scheme: light;
@@ -29,6 +42,13 @@ html, body { margin: 0; background: var(--page); color: var(--ink);
 main { max-width: 480px; margin: 0 auto; padding: 12px 12px calc(28px + env(safe-area-inset-bottom)); }
 header h1 { font-size: 19px; margin: 6px 0 2px; letter-spacing: -0.3px; }
 header p { margin: 0; color: var(--ink-2); font-size: 13px; }
+header p.updated { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+header p.updated::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex: none; }
+.notice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+  background: #fff8e1; color: #5d4300; border: 1px solid #f3dc9b; }
+.notice b { font-weight: 700; }
+@media (prefers-color-scheme: dark) { .notice { background: #2e2610; color: #f3dc9b; border-color: #5d4a17; } }
+.disclaimer { margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--page); font-size: 12px; color: var(--ink-2); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 12px; }
 .card h2 { font-size: 14px; margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
 label.lbl { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
@@ -119,7 +139,9 @@ footer a { color: inherit; }
   <header>
     <h1>🍎 안동청과 사과 출하 타이밍</h1>
     <p id="period">데이터 불러오는 중…</p>
+    <p id="updated" class="updated"></p>
   </header>
+  <div class="notice" id="notice" hidden></div>
 
   <section class="card" aria-label="품종·등급 선택">
     <label class="lbl" for="variety">품종</label>
@@ -155,8 +177,8 @@ footer a { color: inherit; }
 
   <footer>
     출처: <a href="https://www.andongff.com/bbs/board.php?bo_table=price_2026" target="_blank" rel="noopener">andongff.com 일일시세표</a>.
-    단위 원/상자(20kg P박스). 출하 신호는 누적 시세·반입량으로 계산한 참고 지표이며, 실제 출하 결정은 산지 사정·저장 여건과 함께 판단하세요.
-    <br>갱신: <code>powershell -ExecutionPolicy Bypass -File scripts\Run-All.ps1 -StartId &lt;최신 wr_id&gt;</code>
+    단위 원/상자(20kg P박스).
+    <br>시세표가 올라오면 월~토 10:00~15:30 사이 30분마다 자동으로 반영됩니다.
   </footer>
 </main>
 <div class="toast" id="toast"></div>
@@ -365,7 +387,8 @@ function renderSignal(a) {
     </div>
     ${a.reasons.length ? `<div class="reasons">${a.reasons.map((r) => `<span>${esc(r)}</span>`).join('')}</div>` : ''}
     <ul class="guide">${guideFor(a).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-    <p class="sub" style="margin:8px 0 0">반입 비교는 토요일 제외 평일 기준. 탄력성 = 최근 3번의 거래일 변화에서 가격 변화율 ÷ 반입량 변화율(음수면 물량↑ 가격↓).</p>`;
+    <p class="sub" style="margin:8px 0 0">반입 비교는 토요일 제외 평일 기준. 탄력성 = 최근 3번의 거래일 변화에서 가격 변화율 ÷ 반입량 변화율(음수면 물량↑ 가격↓).</p>
+    <p class="disclaimer">ℹ️ 적기·관망·주의는 최근 시세와 반입량 흐름으로 계산한 <b>참고 지표</b>입니다. 실제 출하는 저장 상태, 작업 일정, 산지 사정과 함께 판단하세요.</p>`;
 }
 
 /* 차트: 가격(평균단가 + 최저~최고 범위)과 반입량을 위아래 두 장으로(이중축 대신 x축 공유) */
@@ -508,6 +531,27 @@ function renderAll() {
   $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
 }
 
+/* ---------- 최신성: 업데이트 시각 + 오늘 시세 게시 전 안내 (모두 한국시간 기준) ---------- */
+const kstNow = () => { const d = new Date(Date.now() + 9 * 3600e3); return { iso: d.toISOString().slice(0, 10), wd: d.getUTCDay(), hm: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
+const hhmm = (s) => { const m = /T(\d{2}):(\d{2})/.exec(s || ''); return m ? `${m[1]}:${m[2]}` : null; };
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function renderFreshness(h) {
+  const posted = hhmm(LAST.posted_at), upd = hhmm(h.updated_at);
+  const parts = [`${md(LAST.date)}(${LAST.weekday}) 시세`];
+  if (posted) parts.push(`${posted} 게시`);
+  if (upd) parts.push(`${md(h.updated_at.slice(0, 10))} ${upd} 반영`);
+  $('updated').textContent = parts.join(' · ');
+
+  const now = kstNow();
+  if (LAST.date >= now.iso) return;                      // 오늘 시세가 이미 반영됨
+  const today = `오늘 ${md(now.iso)}(${WD[now.wd]})`, base = `아래는 <b>${md(LAST.date)}(${LAST.weekday})</b> 시세입니다.`;
+  let msg;
+  if (now.wd === 0) msg = `${today}은 경매가 없는 날입니다. ${base}`;
+  else if (now.hm < 16 * 60) msg = `⏳ <b>${today} 시세표는 아직 게시 전</b>입니다. 보통 10~13시에 올라오고, 올라오면 30분~1시간 안에 자동 반영됩니다. ${base}`;
+  else msg = `${today} 시세표가 올라오지 않았습니다(휴장일일 수 있습니다). ${base}`;
+  $('notice').innerHTML = msg; $('notice').hidden = false;
+}
+
 $('tableToggle').onclick = () => {
   const tv = $('tableView'), open = tv.hidden; tv.hidden = !open;
   $('tableToggle').setAttribute('aria-expanded', open); $('tableToggle').textContent = open ? '표 닫기 ▴' : '표로 보기 ▾';
@@ -522,6 +566,7 @@ loadData().then((h) => {
   });
   VARS = Object.keys(tot).map((v) => ({ v, total: tot[v], lastDate: lastD[v] })).sort((x, y) => y.total - x.total);
   $('period').textContent = `누적 ${md(DAYS[0].date)} ~ ${md(LAST.date)} · ${DAYS.length}거래일 · 품종 ${VARS.length}개`;
+  renderFreshness(h);
   const q = new URLSearchParams(location.search);
   state.v = VARS.some((x) => x.v === q.get('v')) ? q.get('v') : VARS[0].v;
   state.g = gradesOf(state.v).includes(q.get('g')) ? q.get('g') : defaultGrade(state.v);
