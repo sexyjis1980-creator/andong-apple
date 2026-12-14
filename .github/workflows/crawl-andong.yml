@@ -2,8 +2,9 @@ name: Crawl Andong apple prices
 
 on:
   schedule:
-    # GitHub cron 은 UTC 기준: 07:30 UTC = 16:30 KST (매일)
-    - cron: '0,30 1-6 * * 1-6'
+    # GitHub cron 은 UTC 기준: 01:07~06:52 UTC = 10:07~15:52 KST, 15분마다, 월~토 (정각·30분은 혼잡해 실행이 자주 누락돼 피함)
+    # 시세표 게시 시각(11/7~12/11 기준) 09:33~14:56. 새 글이 없으면 커밋 없이 종료, 놓친 날은 다음 실행에서 자동 보충
+    - cron: '7,22,37,52 1-6 * * 1-6'
   workflow_dispatch:
     inputs:
       max_days:
@@ -13,7 +14,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: write   # data/ 변경분 커밋·푸시용
 
 concurrency:
   group: crawl-andong
@@ -21,6 +22,7 @@ concurrency:
 
 jobs:
   crawl:
+    # 수집 스크립트가 Windows PowerShell 5.1 기준으로 작성되어 있어 Windows 러너 사용
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -54,6 +56,7 @@ jobs:
           $kst = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'Korea Standard Time').ToString('yyyy-MM-dd')
           git commit -m "data: update Andong apple prices ($kst KST)"
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          # 실행 중에 다른 커밋이 올라왔을 수 있으므로 rebase 후 푸시(최대 3회)
           for ($i = 1; $i -le 3; $i++) {
             git pull --rebase origin $env:GITHUB_REF_NAME
             git push origin HEAD:$env:GITHUB_REF_NAME
