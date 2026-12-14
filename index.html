@@ -178,7 +178,7 @@ footer a { color: inherit; }
   <footer>
     출처: <a href="https://www.andongff.com/bbs/board.php?bo_table=price_2026" target="_blank" rel="noopener">andongff.com 일일시세표</a>.
     단위 원/상자(20kg P박스).
-    <br>시세표가 올라오면 월~토 10:00~15:30 사이 30분마다 자동으로 반영됩니다.
+    <br>시세표가 올라오면 월~토 10시~16시 사이 15분마다 자동으로 반영됩니다.
   </footer>
 </main>
 <div class="toast" id="toast"></div>
@@ -547,7 +547,7 @@ function renderFreshness(h) {
   const today = `오늘 ${md(now.iso)}(${WD[now.wd]})`, base = `아래는 <b>${md(LAST.date)}(${LAST.weekday})</b> 시세입니다.`;
   let msg;
   if (now.wd === 0) msg = `${today}은 경매가 없는 날입니다. ${base}`;
-  else if (now.hm < 16 * 60) msg = `⏳ <b>${today} 시세표는 아직 게시 전</b>입니다. 보통 10~13시에 올라오고, 올라오면 30분~1시간 안에 자동 반영됩니다. ${base}`;
+  else if (now.hm < 16 * 60) msg = `⏳ <b>${today} 시세표는 아직 게시 전</b>입니다. 보통 10~13시에 올라오고, 올라오면 보통 15~30분 안에 자동 반영됩니다. ${base}`;
   else msg = `${today} 시세표가 올라오지 않았습니다(휴장일일 수 있습니다). ${base}`;
   $('notice').innerHTML = msg; $('notice').hidden = false;
 }
