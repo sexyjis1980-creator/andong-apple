@@ -124,8 +124,18 @@ th { color: var(--ink-2); font-weight: 600; }
 .badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; white-space: nowrap; }
 .badge.good { background: var(--good); } .badge.warn { background: var(--warn); color: #0b0b0b; } .badge.crit { background: var(--crit); }
 
-.copy { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 14px;
+.copybar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; margin-top: 14px; z-index: 6; }
+.copy { width: 100%; padding: 15px 8px; border: none; border-radius: 14px;
   font: inherit; font-size: 16px; font-weight: 700; background: #fee500; color: #191919; box-shadow: 0 6px 18px rgba(0,0,0,.18); cursor: pointer; }
+.copy.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.card-head h2 { margin: 0; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 10px; padding: 3px; }
+.seg button { border: none; background: none; color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 8px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+table.gt tbody tr { cursor: pointer; }
+table.gt tbody tr.sel td { background: var(--s1-wash); font-weight: 700; }
+table.gt td small { color: var(--ink-2); font-weight: 400; }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #191919; color: #fff; padding: 10px 16px;
   border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
 .toast.show { opacity: 1; }
@@ -152,6 +162,11 @@ footer a { color: inherit; }
   <section class="card" id="summary" aria-live="polite"></section>
 
   <section class="card">
+    <h2 id="gtTitle">등급별 시세</h2>
+    <div id="gradeTable"></div>
+  </section>
+
+  <section class="card">
     <h2>기간 내 가격 밴드 위치</h2>
     <div id="gauge"></div>
   </section>
@@ -162,7 +177,10 @@ footer a { color: inherit; }
   </section>
 
   <section class="card">
-    <h2>일자별 추이</h2>
+    <div class="card-head"><h2>일자별 추이</h2>
+      <div class="seg" id="range" role="group" aria-label="차트 기간">
+        <button data-r="14" aria-pressed="false">2주</button><button data-r="31" aria-pressed="false">1개월</button><button data-r="0" aria-pressed="false">전체</button>
+      </div></div>
     <div class="chart-wrap" id="charts"></div>
     <button class="toggle" id="tableToggle" aria-expanded="false">표로 보기 ▾</button>
     <div id="tableView" hidden></div>
@@ -173,7 +191,10 @@ footer a { color: inherit; }
     <div class="vlist" id="allList"></div>
   </section>
 
-  <button class="copy" id="copyBtn">💬 요약 브리핑 복사</button>
+  <div class="copybar">
+    <button class="copy" id="copyShort">💬 짧게 복사</button>
+    <button class="copy alt" id="copyBtn">📋 자세히 복사</button>
+  </div>
 
   <footer>
     출처: <a href="https://www.andongff.com/bbs/board.php?bo_table=price_2026" target="_blank" rel="noopener">andongff.com 일일시세표</a>.
@@ -194,7 +215,7 @@ const md = (iso) => { const [, m, d] = iso.split('-'); return `${+m}/${+d}`; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
-let H, DAYS, LAST, VARS, state = { v: null, g: null };
+let H, DAYS, LAST, VARS, state = { v: null, g: null, r: 31 };
 
 async function loadData() {
   try {
@@ -392,7 +413,19 @@ function renderSignal(a) {
 }
 
 /* 차트: 가격(평균단가 + 최저~최고 범위)과 반입량을 위아래 두 장으로(이중축 대신 x축 공유) */
-function renderCharts(a) {
+// 차트·표에 쓸 기간의 시작 위치(state.r: 최근 N일, 0=전체)
+function chartOffset() {
+  if (!state.r) return 0;
+  const cut = new Date(Date.parse(LAST.date + 'T00:00:00Z') - (state.r - 1) * 864e5).toISOString().slice(0, 10);
+  const i = DAYS.findIndex((d) => d.date >= cut);
+  return i < 0 ? 0 : Math.min(i, DAYS.length - 2 < 0 ? 0 : DAYS.length - 2);
+}
+function chartDays() { return DAYS.slice(chartOffset()); }
+function renderCharts(a0) {
+  const off = chartOffset();
+  const DAYS = chartDays();      // 이 함수 안에서는 선택 기간만
+  const pts = a0.pts.slice(off), obs = pts.filter((p) => p.row);
+  const a = Object.assign({}, a0, { pts, obs: obs.length ? obs : a0.obs });
   const W = 456, L = 46, R = 10, n = DAYS.length, pw = W - L - R;
   const xi = (i) => L + (n === 1 ? pw / 2 : i * pw / (n - 1));
   const nice = (mx) => { const p = Math.pow(10, Math.floor(Math.log10(mx))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= mx) return m * p; return 10 * p; };
@@ -416,8 +449,8 @@ function renderCharts(a) {
   const ci = a.pts.indexOf(a.cur);
   // 앞뒤로 거래가 끊긴 단독 거래일만 점으로, 마지막 거래일은 강조점
   const dots = segs.filter((s) => s.length === 1).map(([[i, r]]) => `<circle cx="${xi(i)}" cy="${py(r.avg)}" r="3" fill="var(--s1)"/>`).join('')
-    + `<circle cx="${xi(ci)}" cy="${py(a.cur.row.avg)}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
-  const endLbl = `<text x="${Math.min(xi(ci), W - R - 2)}" y="${py(a.cur.row.avg) - 9}" text-anchor="${xi(ci) > W - 60 ? 'end' : 'middle'}" font-size="11" font-weight="700" fill="var(--ink)">${fmt(a.cur.row.avg)}</text>`;
+    + (ci < 0 ? '' : `<circle cx="${xi(ci)}" cy="${py(a.cur.row.avg)}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`);
+  const endLbl = ci < 0 ? `<text x="${(L + W - R) / 2}" y="${pt + ph / 2}" text-anchor="middle" font-size="12" fill="var(--ink-2)">이 기간에는 거래가 없습니다 (마지막 거래 ${md(a.cur.d.date)})</text>` : `<text x="${Math.min(xi(ci), W - R - 2)}" y="${py(a.cur.row.avg) - 9}" text-anchor="${xi(ci) > W - 60 ? 'end' : 'middle'}" font-size="11" font-weight="700" fill="var(--ink)">${fmt(a.cur.row.avg)}</text>`;
 
   // --- 반입 차트
   const VH = 130, vt = 8, vb = 22, vh = VH - vt - vb;
@@ -514,6 +547,47 @@ function briefing(a) {
   return lines.join('\n');
 }
 
+// 단톡방용 짧은 브리핑: 날짜·선택 등급·주요 품종 한 줄씩 + 링크
+function briefingShort(a) {
+  const lines = [`🍎 ${md(LAST.date)}(${LAST.weekday}) 안동청과 사과 · 반입 ${fmt(LAST.total_boxes)}상자`];
+  lines.push(`${SIG_ICON[a.signal]} ${a.v} ${a.g} ${fmt(a.cur.row.avg)}원 (${a.chgPct == null ? '-' : sgn(a.chgPct, 1, '%')}) ${a.signal}${a.stale ? ` · ${md(a.cur.d.date)} 기준` : ''}`);
+  VARS.filter((x) => x.v !== a.v).map((x) => analyze(x.v, defaultGrade(x.v))).filter((b) => b && !b.stale).slice(0, 3)
+    .forEach((b) => lines.push(`${SIG_ICON[b.signal]} ${b.v} ${b.g} ${fmt(b.cur.row.avg)}원 (${b.chgPct == null ? '-' : sgn(b.chgPct, 1, '%')})`));
+  lines.push(location.origin + location.pathname);
+  return lines.join('\n');
+}
+
+/* 등급별 시세: 선택 품종의 마지막 거래일 기준 등급별 평균가·전일 대비 */
+function renderGradeTable() {
+  const rows = gradesOf(state.v).map((g) => analyze(state.v, g)).filter(Boolean);
+  const latest = rows.reduce((m, b) => b.cur.d.date > m ? b.cur.d.date : m, '');
+  const day = DAYS.find((d) => d.date === latest);
+  $('gtTitle').textContent = `${state.v} 등급별 시세 (${md(latest)}${day ? `(${day.weekday})` : ''})`;
+  const body = rows.map((b) => {
+    const old = b.cur.d.date !== latest;
+    return `<tr data-g="${esc(b.g)}" class="${b.g === state.g ? 'sel' : ''}">
+      <td>${esc(b.g)}${b.cur.row.fruit_weight_g ? ` <small>${b.cur.row.fruit_weight_g}g↑</small>` : ''}</td>
+      <td>${old ? `<small>${md(b.cur.d.date)}</small> ` : ''}${fmt(b.cur.row.avg)}</td>
+      <td class="delta ${old ? 'flat' : dcls(b.chgPct)}">${old || b.chgPct == null ? '-' : sgn(b.chgPct, 1, '%')}</td>
+      <td>${fmt(b.cur.row.max)}</td><td>${fmt(b.cur.row.min)}</td></tr>`;
+  }).join('');
+  $('gradeTable').innerHTML = `<table class="gt"><thead><tr><th>등급</th><th>평균가</th><th>전일비</th><th>최고</th><th>최저</th></tr></thead><tbody>${body}</tbody></table>
+    <p class="sub" style="margin:6px 0 0">줄을 누르면 그 등급으로 바뀝니다. 날짜가 붙은 값은 ${md(latest)}에 거래가 없어 마지막 거래일 시세입니다.</p>`;
+  $('gradeTable').querySelectorAll('tbody tr').forEach((tr) => tr.onclick = () => { state.g = tr.dataset.g; renderAll(); });
+}
+
+/* 선택 기억(이 기기 브라우저에만 저장) */
+const PREF_KEY = 'andong-apple:pref';
+const loadPref = () => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } };
+const savePref = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: state.v, g: state.g, r: state.r })); } catch (e) {} };
+
+function renderRange() {
+  $('range').querySelectorAll('button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(+b.dataset.r === state.r));
+    b.onclick = () => { state.r = +b.dataset.r; savePref(); renderRange(); const a = analyze(state.v, state.g); if (a) renderCharts(a); };
+  });
+}
+
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
   catch (e) {
@@ -527,8 +601,10 @@ function renderAll() {
   renderGrades();
   const a = analyze(state.v, state.g);
   if (!a) { $('summary').innerHTML = '<p>선택한 품종·등급의 거래 데이터가 없습니다.</p>'; return; }
-  renderSummary(a); renderGauge(a); renderSignal(a); renderCharts(a); renderAllList();
-  $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
+  renderSummary(a); renderGradeTable(); renderGauge(a); renderSignal(a); renderRange(); renderCharts(a); renderAllList();
+  savePref();
+  $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '자세한 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
+  $('copyShort').onclick = async () => toast(await copyText(briefingShort(a)) ? '짧은 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
 }
 
 /* ---------- 최신성: 업데이트 시각 + 오늘 시세 게시 전 안내 (모두 한국시간 기준) ---------- */
@@ -568,8 +644,13 @@ loadData().then((h) => {
   $('period').textContent = `누적 ${md(DAYS[0].date)} ~ ${md(LAST.date)} · ${DAYS.length}거래일 · 품종 ${VARS.length}개`;
   renderFreshness(h);
   const q = new URLSearchParams(location.search);
-  state.v = VARS.some((x) => x.v === q.get('v')) ? q.get('v') : VARS[0].v;
-  state.g = gradesOf(state.v).includes(q.get('g')) ? q.get('g') : defaultGrade(state.v);
+  // 우선순위: 링크(?v=&g=) > 이 기기에서 마지막으로 본 품종·등급 > 기본값
+  const pref = loadPref(), qv = q.get('v');
+  const fromLink = VARS.some((x) => x.v === qv);
+  state.v = fromLink ? qv : VARS.some((x) => x.v === pref.v) ? pref.v : VARS[0].v;
+  const wantG = fromLink ? q.get('g') : (state.v === pref.v ? pref.g : null);
+  state.g = gradesOf(state.v).includes(wantG) ? wantG : defaultGrade(state.v);
+  state.r = [14, 31, 0].includes(pref.r) ? pref.r : 31;
   renderSelectors(); renderAll();
 }).catch((e) => {
   $('summary').classList.add('err');
