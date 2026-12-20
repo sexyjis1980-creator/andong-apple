@@ -48,6 +48,16 @@ header p.updated::before { content: ''; width: 7px; height: 7px; border-radius: 
   background: #fff8e1; color: #5d4300; border: 1px solid #f3dc9b; }
 .notice b { font-weight: 700; }
 @media (prefers-color-scheme: dark) { .notice { background: #2e2610; color: #f3dc9b; border-color: #5d4a17; } }
+.news { margin-top: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--s1); font-size: 13px; }
+.news summary { padding: 10px 12px; cursor: pointer; font-weight: 700; color: var(--s1); list-style: none; }
+.news summary::-webkit-details-marker { display: none; }
+.news summary::after { content: '펼치기 ▾'; float: right; font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.news[open] summary::after { content: '접기 ▴'; }
+.news summary small { font-weight: 400; color: var(--ink-2); }
+.news ul { margin: 0; padding: 0 14px 0 30px; line-height: 1.55; }
+.news li { margin: 4px 0; }
+.news-close { display: block; margin: 8px 12px 12px auto; border: none; background: var(--chip); color: var(--ink); font: inherit; font-size: 13px;
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; }
 .disclaimer { margin: 12px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--page); font-size: 12px; color: var(--ink-2); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 12px; }
 .card h2 { font-size: 14px; margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
@@ -152,6 +162,19 @@ footer a { color: inherit; }
     <p id="updated" class="updated"></p>
   </header>
   <div class="notice" id="notice" hidden></div>
+
+  <!-- 새 기능 안내: 업데이트마다 data-id 를 바꾸면 '다시 보지 않기' 한 사람에게도 다시 보임 -->
+  <details class="news" id="news" data-id="2026-12-20" hidden>
+    <summary>🆕 새 기능 안내 <small>(12/20 업데이트)</small></summary>
+    <ul>
+      <li><b>등급별 시세 표</b>: 2단~보통 등급 가격·전일비를 한 번에 비교. 줄을 누르면 그 등급으로 바뀌어요</li>
+      <li><b>차트 기간 선택</b>: 일자별 추이에서 2주 / 1개월 / 전체 선택</li>
+      <li><b>마지막 화면 기억</b>: 자주 보는 품종·등급이 다음에 열 때 바로 떠요</li>
+      <li><b>짧게 복사</b>: 단톡방 공유용 3~4줄 요약 (자세히 복사도 그대로 있어요)</li>
+      <li>12/15~19 시세 누락 오류 수정, 케이원(K1)·케이원 한 품종으로 정리</li>
+    </ul>
+    <button type="button" class="news-close" id="newsClose">확인했어요 · 다시 보지 않기</button>
+  </details>
 
   <section class="card" aria-label="품종·등급 선택">
     <label class="lbl" for="variety">품종</label>
@@ -627,6 +650,15 @@ function renderFreshness(h) {
   else msg = `${today} 시세표가 올라오지 않았습니다(휴장일일 수 있습니다). ${base}`;
   $('notice').innerHTML = msg; $('notice').hidden = false;
 }
+
+/* 새 기능 안내: '다시 보지 않기' 누른 안내 id 는 이 기기에 저장 */
+(() => {
+  const box = $('news'), key = 'andong-apple:news-seen';
+  let seen = null; try { seen = localStorage.getItem(key); } catch (e) {}
+  if (seen === box.dataset.id) return;
+  box.hidden = false;
+  $('newsClose').onclick = () => { try { localStorage.setItem(key, box.dataset.id); } catch (e) {} box.hidden = true; toast('다음 업데이트 때 다시 알려드릴게요'); };
+})();
 
 $('tableToggle').onclick = () => {
   const tv = $('tableView'), open = tv.hidden; tv.hidden = !open;
