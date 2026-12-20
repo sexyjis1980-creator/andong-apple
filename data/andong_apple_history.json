@@ -2,7 +2,7 @@
     "source":  "https://www.andongff.com/bbs/board.php?bo_table=price_2026",
     "item":  "사과",
     "unit":  "원/상자, 상자",
-    "updated_at":  "2026-12-20T12:21:10+09:00",
+    "updated_at":  "2026-12-20T12:24:37+09:00",
     "day_count":  37,
     "days":  [
                  {
@@ -1154,7 +1154,7 @@
                                                     "후브락스":  2374,
                                                     "부사":  753,
                                                     "미야비":  271,
-                                                    "케이원(K1)":  190,
+                                                    "케이원":  190,
                                                     "감홍":  301,
                                                     "엠부":  181,
                                                     "시나노골드":  1481
@@ -1502,7 +1502,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "3단",
                                       "fruit_weight_g":  384,
@@ -1512,7 +1512,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "4단",
                                       "fruit_weight_g":  308,
@@ -1522,7 +1522,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "5단",
                                       "fruit_weight_g":  256,
@@ -1532,7 +1532,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "6단",
                                       "fruit_weight_g":  219,
@@ -1542,7 +1542,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "7단",
                                       "fruit_weight_g":  190,
@@ -1552,7 +1552,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "8단",
                                       "fruit_weight_g":  169,
@@ -1562,7 +1562,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "상",
                                       "fruit_weight_g":  null,
@@ -1572,7 +1572,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "보통",
                                       "fruit_weight_g":  null,
@@ -1859,7 +1859,7 @@
                                                                 "후브락스":  9,
                                                                 "부사":  8,
                                                                 "미야비":  8,
-                                                                "케이원(K1)":  8,
+                                                                "케이원":  8,
                                                                 "감홍":  9,
                                                                 "엠부":  9,
                                                                 "시나노골드":  9
@@ -1898,7 +1898,7 @@
                                                     "후브락스":  2721,
                                                     "부사":  128,
                                                     "미야비":  410,
-                                                    "케이원(K1)":  217,
+                                                    "케이원":  217,
                                                     "감홍":  685,
                                                     "엠부":  155,
                                                     "시나노골드":  1689
@@ -2246,7 +2246,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "3단",
                                       "fruit_weight_g":  384,
@@ -2256,7 +2256,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "4단",
                                       "fruit_weight_g":  308,
@@ -2266,7 +2266,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "5단",
                                       "fruit_weight_g":  256,
@@ -2276,7 +2276,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "6단",
                                       "fruit_weight_g":  219,
@@ -2286,7 +2286,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "7단",
                                       "fruit_weight_g":  190,
@@ -2296,7 +2296,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "8단",
                                       "fruit_weight_g":  169,
@@ -2306,7 +2306,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "상",
                                       "fruit_weight_g":  null,
@@ -2316,7 +2316,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "보통",
                                       "fruit_weight_g":  null,
@@ -2593,7 +2593,7 @@
                                                                 "후브락스":  9,
                                                                 "부사":  8,
                                                                 "미야비":  8,
-                                                                "케이원(K1)":  8,
+                                                                "케이원":  8,
                                                                 "감홍":  9,
                                                                 "엠부":  9,
                                                                 "시나노골드":  8
@@ -2627,7 +2627,7 @@
                      "boxes_by_table_variety":  {
                                                     "미얀마":  26707,
                                                     "후브락스":  2195,
-                                                    "케이원(K1)":  268,
+                                                    "케이원":  268,
                                                     "감홍":  903,
                                                     "시나노골드":  713
                                                 },
@@ -2814,7 +2814,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "3단",
                                       "fruit_weight_g":  384,
@@ -2824,7 +2824,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "4단",
                                       "fruit_weight_g":  308,
@@ -2834,7 +2834,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "5단",
                                       "fruit_weight_g":  256,
@@ -2844,7 +2844,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "6단",
                                       "fruit_weight_g":  219,
@@ -2854,7 +2854,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "7단",
                                       "fruit_weight_g":  190,
@@ -2864,7 +2864,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "8단",
                                       "fruit_weight_g":  169,
@@ -2874,7 +2874,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "상",
                                       "fruit_weight_g":  null,
@@ -2884,7 +2884,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kg P박스",
                                       "grade":  "보통",
                                       "fruit_weight_g":  null,
@@ -3069,7 +3069,7 @@
                                         "rows_by_variety":  {
                                                                 "미얀마":  9,
                                                                 "후브락스":  9,
-                                                                "케이원(K1)":  8,
+                                                                "케이원":  8,
                                                                 "감홍":  9,
                                                                 "시나노골드":  8
                                                             },
@@ -3954,7 +3954,7 @@
                                                     "후브락스":  2049,
                                                     "부사":  123,
                                                     "미시마":  191,
-                                                    "케이원(K1)":  270,
+                                                    "케이원":  270,
                                                     "감홍":  321,
                                                     "엠부":  255,
                                                     "시나노골드":  556
@@ -4302,7 +4302,7 @@
                                       "trend":  "보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "3단",
                                       "fruit_weight_g":  384,
@@ -4312,7 +4312,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "4단",
                                       "fruit_weight_g":  308,
@@ -4322,7 +4322,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "5단",
                                       "fruit_weight_g":  256,
@@ -4332,7 +4332,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "6단",
                                       "fruit_weight_g":  219,
@@ -4342,7 +4342,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "7단",
                                       "fruit_weight_g":  190,
@@ -4352,7 +4352,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "8단",
                                       "fruit_weight_g":  169,
@@ -4362,7 +4362,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "상",
                                       "fruit_weight_g":  null,
@@ -4372,7 +4372,7 @@
                                       "trend":  "강보합세"
                                   },
                                   {
-                                      "variety":  "케이원(K1)",
+                                      "variety":  "케이원",
                                       "spec":  "20kgP박스",
                                       "grade":  "보통",
                                       "fruit_weight_g":  null,
@@ -4639,7 +4639,7 @@
                                                                 "후브락스":  9,
                                                                 "부사":  8,
                                                                 "미시마":  8,
-                                                                "케이원(K1)":  8,
+                                                                "케이원":  8,
                                                                 "감홍":  8,
                                                                 "엠부":  9,
                                                                 "시나노골드":  8
