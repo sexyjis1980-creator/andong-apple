@@ -35,6 +35,21 @@ $global:AndongCollectNewDates = @()
 $outFile = Join-Path $dataDir 'andong_apple_history.json'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
+# 품종명 통일: 시세표가 같은 품종을 날마다 다르게 적는 경우가 있어(예: '케이원(K1)' / '케이원') 괄호·공백을 뺀 이름으로 저장
+function Get-CanonVariety([string]$n) { if (-not $n) { return $n }; return ($n -replace '\(.*?\)', '' -replace '\s', '') }
+function Get-CanonMap($obj) {
+    # 품종명을 키로 쓰는 객체(boxes_by_table_variety, rows_by_variety)의 키를 통일하고 같은 품종 값은 합산
+    $m = [ordered]@{}; $changed = $false
+    if ($null -eq $obj) { return @{ map = $obj; changed = $false } }
+    $pairs = if ($obj -is [System.Collections.IDictionary]) { $obj.GetEnumerator() | ForEach-Object { @($_.Key, $_.Value) } } else { $obj.PSObject.Properties | ForEach-Object { @($_.Name, $_.Value) } }
+    for ($i = 0; $i -lt $pairs.Count; $i += 2) {
+        $k = Get-CanonVariety $pairs[$i]; $v = $pairs[$i + 1]
+        if ($k -ne $pairs[$i]) { $changed = $true }
+        if ($m.Contains($k)) { $m[$k] = $m[$k] + $v; $changed = $true } else { $m[$k] = $v }
+    }
+    return @{ map = $m; changed = $changed }
+}
+
 function Get-PostHtml([int]$id) {
     $cache = Join-Path $rawDir "wr_$id.html"
     if ((Test-Path $cache) -and -not $Refresh) { return [IO.File]::ReadAllText($cache, $utf8) }
@@ -134,6 +149,7 @@ function ConvertFrom-PricePost([int]$id, [string]$html) {
             $issues.Remove(@($issues | Where-Object { $_ -like '*품종/등급 비어있음' })[0])
         }
     }
+    foreach ($r in $rows) { $r.variety = Get-CanonVariety $r.variety }
 
     # 반입 상자 수(본문 텍스트)
     $text = ConvertFrom-HtmlText ([regex]::Replace($con, '(?is)<table\b.*?</table>', ' '))
@@ -196,6 +212,16 @@ if (Test-Path $outFile) {
     foreach ($d in $old.days) {
         # 품종이 비어 있는 행이 있는 날은 버리고 다시 수집(파서 보정 적용)
         if (@($d.rows | Where-Object { -not $_.variety }).Count) { $dropped += $d.date; continue }
+        # 예전에 저장된 품종명도 통일(케이원(K1) -> 케이원)
+        $renamed = $false
+        foreach ($r in $d.rows) { $c = Get-CanonVariety $r.variety; if ($c -ne $r.variety) { $r.variety = $c; $renamed = $true } }
+        $bx = Get-CanonMap $d.boxes_by_table_variety
+        if ($bx.changed) { $d.boxes_by_table_variety = $bx.map; $renamed = $true }
+        if ($d.validation) {
+            $rc = Get-CanonMap $d.validation.rows_by_variety
+            if ($rc.changed) { $d.validation.rows_by_variety = $rc.map; $renamed = $true }
+        }
+        if ($renamed) { $global:AndongCollectChanged = $true }
         $byDate[$d.date] = $d
     }
     Write-Host "기존 누적 데이터 $($byDate.Count)일 로드"
