@@ -122,6 +122,19 @@ function ConvertFrom-PricePost([int]$id, [string]$html) {
     }
     if ($rows.Count -eq 0) { return @{ skip = "사과 행 없음"; title = $title } }
 
+    # 품종 칸 보정: 시세표가 품종명을 그룹 둘째 행에 rowspan 으로 넣고 첫 행 품종 칸을 공백으로 두는 경우가 있음
+    # (예: 12/15~17 엠부 3단) -> 다음 행 품종(없으면 이전 행)으로 채움
+    for ($i = 0; $i -lt $rows.Count; $i++) {
+        if ($rows[$i].variety) { continue }
+        $fill = $null
+        if ($i + 1 -lt $rows.Count -and $rows[$i + 1].variety) { $fill = $rows[$i + 1].variety }
+        elseif ($i -gt 0 -and $rows[$i - 1].variety) { $fill = $rows[$i - 1].variety }
+        if ($fill) {
+            $rows[$i].variety = $fill
+            $issues.Remove(@($issues | Where-Object { $_ -like '*품종/등급 비어있음' })[0])
+        }
+    }
+
     # 반입 상자 수(본문 텍스트)
     $text = ConvertFrom-HtmlText ([regex]::Replace($con, '(?is)<table\b.*?</table>', ' '))
     $text = $text -replace '[​﻿]', ''
@@ -134,7 +147,7 @@ function ConvertFrom-PricePost([int]$id, [string]$html) {
 
     # 검증
     $sum = 0; foreach ($v in $vb.Values) { $sum += $v }
-    $tableVarieties = @($rows | ForEach-Object { $_.variety } | Select-Object -Unique)
+    $tableVarieties = @($rows | ForEach-Object { $_.variety } | Where-Object { $_ } | Select-Object -Unique)
     # 표의 품종명과 본문 품종명이 다를 수 있음(예: 표 '케이원(K1)' / 본문 '케이원') -> 괄호 제거 후 매칭
     $norm = { param($n) ($n -replace '\(.*?\)', '' -replace '\s', '') }
     $boxByVariety = [ordered]@{}
@@ -176,9 +189,17 @@ function ConvertFrom-PricePost([int]$id, [string]$html) {
 # ---------- 기존 누적 데이터 로드 ----------
 $byDate = @{}
 if (Test-Path $outFile) {
-    $old = [IO.File]::ReadAllText($outFile, $utf8) | ConvertFrom-Json
-    foreach ($d in $old.days) { $byDate[$d.date] = $d }
+    # 예전 버전이 빈 품종명("")을 키로 저장한 경우 PS 5.1 ConvertFrom-Json 이 실패하므로 먼저 치환
+    $raw = [IO.File]::ReadAllText($outFile, $utf8) -replace '""\s*:', '"_blank":'
+    $old = $raw | ConvertFrom-Json
+    $dropped = @()
+    foreach ($d in $old.days) {
+        # 품종이 비어 있는 행이 있는 날은 버리고 다시 수집(파서 보정 적용)
+        if (@($d.rows | Where-Object { -not $_.variety }).Count) { $dropped += $d.date; continue }
+        $byDate[$d.date] = $d
+    }
     Write-Host "기존 누적 데이터 $($byDate.Count)일 로드"
+    if ($dropped.Count) { Write-Host "품종 누락 행이 있는 날 재수집 예정: $($dropped -join ', ')" -ForegroundColor Yellow; $global:AndongCollectChanged = $true }
 }
 
 # ---------- 역순 수집 ----------
