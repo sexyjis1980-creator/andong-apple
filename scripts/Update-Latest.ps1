@@ -7,8 +7,9 @@
      (며칠 실패했어도 다음 실행에서 MaxDays 범위 안이면 자동으로 따라잡음)
   3) 새 데이터가 있을 때만 대시보드 데이터(.js)와 분석 결과(signals.json) 갱신
 
-  새 시세표가 없거나, 휴무일이거나, 사이트 접속이 일시적으로 안 돼도 경고만 남기고 exit 0 으로 끝남.
-  (-FailOnError 를 주면 수집 중 예외가 났을 때 exit 1)
+  새 시세표가 없거나, 휴무일이거나, 사이트 접속이 일시적으로 안 되면 경고만 남기고 exit 0 으로 끝남.
+  그 밖의 수집·파싱·데이터 오류는 exit 1 (GitHub Actions 실행이 실패로 표시되고 메일 알림이 감).
+  (-FailOnError 를 주면 사이트 접속 실패도 exit 1)
 
   사용 예)  powershell -ExecutionPolicy Bypass -File scripts\Update-Latest.ps1 [-MaxDays 10]
 #>
@@ -60,8 +61,21 @@ try {
     }
     exit 0
 } catch {
-    $msg = $_.Exception.Message
-    if ($env:GITHUB_ACTIONS) { Write-Host "::warning title=안동 시세 수집 실패::$msg" }
-    Write-Summary "- 수집 중 오류: $msg"
-    if ($FailOnError) { exit 1 } else { exit 0 }
+    $ex = $_.Exception
+    $msg = $ex.Message
+    # 사이트 일시 접속 장애(타임아웃·연결 실패·5xx)는 다음 실행에서 자동으로 따라잡으므로 경고만 남김.
+    # 그 밖의 오류(파싱·데이터 파일 손상 등)는 저절로 낫지 않으므로 실행을 실패로 표시해 GitHub 가 메일로 알리게 함.
+    $net = $false
+    for ($e = $ex; $e; $e = $e.InnerException) {
+        if ($e -is [System.Net.WebException] -or $e -is [System.Net.Sockets.SocketException] -or $e -is [System.TimeoutException]) { $net = $true }
+    }
+    if ($net -and -not $FailOnError) {
+        if ($env:GITHUB_ACTIONS) { Write-Host "::warning title=안동청과 사이트 접속 실패(다음 실행에서 재시도)::$msg" }
+        Write-Summary "- 사이트 접속 실패(일시 장애로 보고 다음 실행에서 재시도): $msg"
+        exit 0
+    }
+    $where = if ($_.InvocationInfo) { " (위치: $($_.InvocationInfo.ScriptName | Split-Path -Leaf):$($_.InvocationInfo.ScriptLineNumber))" } else { '' }
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error title=안동 시세 수집 오류::$msg$where" }
+    Write-Summary "- ❌ 수집 중 오류: $msg$where"
+    exit 1
 }
