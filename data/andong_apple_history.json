@@ -2,8 +2,8 @@
     "source":  "https://www.andongff.com/bbs/board.php?bo_table=price_2026",
     "item":  "사과",
     "unit":  "원/상자, 상자",
-    "updated_at":  "2026-12-22T12:50:41+09:00",
-    "day_count":  39,
+    "updated_at":  "2026-12-23T13:28:28+09:00",
+    "day_count":  40,
     "days":  [
                  {
                      "date":  "2026-11-07",
@@ -19884,6 +19884,452 @@
                                                                 "시나노골드":  8
                                                             },
                                         "variety_box_sum":  24291,
+                                        "box_sum_matches":  true,
+                                        "varieties_no_box":  [
+
+                                                             ],
+                                        "issues":  [
+
+                                                   ],
+                                        "ok":  true
+                                    }
+                 },
+                 {
+                     "date":  "2026-12-23",
+                     "weekday":  "수",
+                     "wr_id":  303,
+                     "posted_at":  "2026-12-23T12:42:00+09:00",
+                     "url":  "https://www.andongff.com/bbs/board.php?bo_table=price_2026\u0026wr_id=303",
+                     "title":  "2026년 12월 23일 (수) 일일시세표",
+                     "total_boxes":  26397,
+                     "variety_boxes":  {
+                                           "미얀마":  23921,
+                                           "후브락스":  652,
+                                           "미시마":  133,
+                                           "감홍":  121,
+                                           "시나노골드":  1243,
+                                           "기타":  327
+                                       },
+                     "boxes_by_table_variety":  {
+                                                    "미얀마":  23921,
+                                                    "후브락스":  652,
+                                                    "미시마":  133,
+                                                    "감홍":  121,
+                                                    "시나노골드":  1243
+                                                },
+                     "market_comment":  "미얀마는 강보합세를, 후브락스는 보합세를 보였습니다. 미색과 및 경도가 떨어지는 사과는 약보합세 였습니다.",
+                     "rows":  [
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "2단",
+                                      "fruit_weight_g":  500,
+                                      "max":  200200,
+                                      "min":  91100,
+                                      "avg":  156000,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "3단",
+                                      "fruit_weight_g":  384,
+                                      "max":  196600,
+                                      "min":  54000,
+                                      "avg":  126248,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "4단",
+                                      "fruit_weight_g":  308,
+                                      "max":  163900,
+                                      "min":  37200,
+                                      "avg":  101854,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "5단",
+                                      "fruit_weight_g":  256,
+                                      "max":  155900,
+                                      "min":  30200,
+                                      "avg":  86465,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "6단",
+                                      "fruit_weight_g":  219,
+                                      "max":  131100,
+                                      "min":  22900,
+                                      "avg":  71206,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "7단",
+                                      "fruit_weight_g":  190,
+                                      "max":  98000,
+                                      "min":  18900,
+                                      "avg":  56694,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "8단",
+                                      "fruit_weight_g":  169,
+                                      "max":  70000,
+                                      "min":  18100,
+                                      "avg":  45265,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "상",
+                                      "fruit_weight_g":  null,
+                                      "max":  112000,
+                                      "min":  16900,
+                                      "avg":  52203,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "미얀마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "보통",
+                                      "fruit_weight_g":  null,
+                                      "max":  51000,
+                                      "min":  14500,
+                                      "avg":  22967,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "3단",
+                                      "fruit_weight_g":  384,
+                                      "max":  118900,
+                                      "min":  88000,
+                                      "avg":  115518,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "4단",
+                                      "fruit_weight_g":  308,
+                                      "max":  109900,
+                                      "min":  60200,
+                                      "avg":  99681,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "5단",
+                                      "fruit_weight_g":  256,
+                                      "max":  99200,
+                                      "min":  56900,
+                                      "avg":  91667,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "6단",
+                                      "fruit_weight_g":  219,
+                                      "max":  86900,
+                                      "min":  51100,
+                                      "avg":  73309,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "7단",
+                                      "fruit_weight_g":  190,
+                                      "max":  78900,
+                                      "min":  42200,
+                                      "avg":  59286,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "8단",
+                                      "fruit_weight_g":  169,
+                                      "max":  61900,
+                                      "min":  45000,
+                                      "avg":  48525,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "상",
+                                      "fruit_weight_g":  null,
+                                      "max":  77500,
+                                      "min":  20000,
+                                      "avg":  57875,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "후브락스",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "보통",
+                                      "fruit_weight_g":  null,
+                                      "max":  40100,
+                                      "min":  17300,
+                                      "avg":  25461,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "4단",
+                                      "fruit_weight_g":  308,
+                                      "max":  87900,
+                                      "min":  60500,
+                                      "avg":  69633,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "5단",
+                                      "fruit_weight_g":  256,
+                                      "max":  64100,
+                                      "min":  59900,
+                                      "avg":  62371,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "6단",
+                                      "fruit_weight_g":  219,
+                                      "max":  61900,
+                                      "min":  58900,
+                                      "avg":  60588,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "7단",
+                                      "fruit_weight_g":  190,
+                                      "max":  49900,
+                                      "min":  49100,
+                                      "avg":  49614,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "8단",
+                                      "fruit_weight_g":  169,
+                                      "max":  45900,
+                                      "min":  40900,
+                                      "avg":  44233,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "상",
+                                      "fruit_weight_g":  null,
+                                      "max":  51100,
+                                      "min":  24500,
+                                      "avg":  43644,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "미시마",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "보통",
+                                      "fruit_weight_g":  null,
+                                      "max":  22200,
+                                      "min":  16200,
+                                      "avg":  19636,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "3단",
+                                      "fruit_weight_g":  384,
+                                      "max":  71900,
+                                      "min":  71900,
+                                      "avg":  71900,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "4단",
+                                      "fruit_weight_g":  308,
+                                      "max":  88800,
+                                      "min":  69900,
+                                      "avg":  71618,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "5단",
+                                      "fruit_weight_g":  256,
+                                      "max":  89900,
+                                      "min":  60000,
+                                      "avg":  78884,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "6단",
+                                      "fruit_weight_g":  219,
+                                      "max":  75900,
+                                      "min":  49900,
+                                      "avg":  73900,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "7단",
+                                      "fruit_weight_g":  190,
+                                      "max":  65900,
+                                      "min":  65900,
+                                      "avg":  65900,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "상",
+                                      "fruit_weight_g":  null,
+                                      "max":  69900,
+                                      "min":  16900,
+                                      "avg":  55391,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "감홍",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "보통",
+                                      "fruit_weight_g":  null,
+                                      "max":  26900,
+                                      "min":  13300,
+                                      "avg":  18471,
+                                      "trend":  "보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "2단",
+                                      "fruit_weight_g":  500,
+                                      "max":  66500,
+                                      "min":  61200,
+                                      "avg":  63733,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "3단",
+                                      "fruit_weight_g":  384,
+                                      "max":  74500,
+                                      "min":  63900,
+                                      "avg":  70278,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "4단",
+                                      "fruit_weight_g":  308,
+                                      "max":  78300,
+                                      "min":  56900,
+                                      "avg":  71810,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "5단",
+                                      "fruit_weight_g":  256,
+                                      "max":  74900,
+                                      "min":  60000,
+                                      "avg":  69627,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "6단",
+                                      "fruit_weight_g":  219,
+                                      "max":  66900,
+                                      "min":  44900,
+                                      "avg":  56774,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "7단",
+                                      "fruit_weight_g":  190,
+                                      "max":  46900,
+                                      "min":  32000,
+                                      "avg":  43766,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "8단",
+                                      "fruit_weight_g":  169,
+                                      "max":  41900,
+                                      "min":  28000,
+                                      "avg":  37590,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "상",
+                                      "fruit_weight_g":  null,
+                                      "max":  60000,
+                                      "min":  27000,
+                                      "avg":  47009,
+                                      "trend":  "강보합세"
+                                  },
+                                  {
+                                      "variety":  "시나노골드",
+                                      "spec":  "20kg P박스",
+                                      "grade":  "보통",
+                                      "fruit_weight_g":  null,
+                                      "max":  33000,
+                                      "min":  18900,
+                                      "avg":  26586,
+                                      "trend":  "강보합세"
+                                  }
+                              ],
+                     "validation":  {
+                                        "row_count":  40,
+                                        "rows_by_variety":  {
+                                                                "미얀마":  9,
+                                                                "후브락스":  8,
+                                                                "미시마":  7,
+                                                                "감홍":  7,
+                                                                "시나노골드":  9
+                                                            },
+                                        "variety_box_sum":  26397,
                                         "box_sum_matches":  true,
                                         "varieties_no_box":  [
 
