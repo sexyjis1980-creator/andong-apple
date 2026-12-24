@@ -169,6 +169,7 @@ footer a { color: inherit; }
   <details class="news" id="news" data-id="2026-12-24" hidden>
     <summary>🆕 새 기능 안내 <small>(12/24 업데이트)</small></summary>
     <ul>
+      <li><b>출하 신호 적중률</b>: 지난 적기·주의 신호 뒤 3거래일 동안 가격이 실제로 어떻게 갔는지, 몇 번 맞았는지 보여줘요</li>
       <li><b>작년 같은 시기와 비교</b>: 작년 이맘때 가격·반입과 비교하고, 작년엔 그다음 2주 동안 가격이 어떻게 갔는지 보여줘요. 차트에 작년 선(회색 점선)도 겹쳐 그려요</li>
       <li><b>시장 시황</b>: 시세표에 적힌 그날의 한 줄 시황을 시세 바로 아래에 보여줘요. 자세히 복사에도 들어가요</li>
       <li><b>휴장 안내</b>: 신정·명절 휴장일과 다음 경매일을 미리 알려줘요 (일요일은 다음 경매일 표시)</li>
@@ -211,6 +212,11 @@ footer a { color: inherit; }
   <section class="card">
     <h2>출하 신호</h2>
     <div id="signal"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="btTitle">출하 신호 적중률</h2>
+    <div id="bt"></div>
   </section>
 
   <section class="card">
@@ -692,6 +698,75 @@ function loadLastYear() {
   }).catch(() => {});   // 없으면 비교 카드만 숨김
 }
 
+/* ---------- 신호 적중률(백테스트) ----------
+   과거 각 거래일에 '그날까지의 데이터만으로' 신호를 다시 계산하고, 이후 3거래일 평균단가와 비교.
+   적기 적중 = 이후 평균이 그날 이하(기다려도 더 못 받음) / 주의 적중 = 이후 평균이 그날보다 높음(기다린 게 이득) */
+const BT_AHEAD = 3, BT_CACHE = {};
+function backtest(v, g) {
+  const key = v + '|' + g;
+  if (BT_CACHE[key]) return BT_CACHE[key];
+  const ALL = DAYS, L0 = LAST, res = [];
+  try {
+    for (let k = 0; k < ALL.length; k++) {
+      const row = rowOf(ALL[k], v, g);
+      if (!row) continue;
+      DAYS = ALL.slice(0, k + 1); LAST = DAYS[k];
+      const a = analyze(v, g);
+      if (!a || a.obs.length < 5) continue;      // 거래일 5일 미만은 신호를 내지 않음
+      const fut = [];
+      for (let j = k + 1; j < ALL.length && fut.length < BT_AHEAD; j++) { const r = rowOf(ALL[j], v, g); if (r) fut.push(r.avg); }
+      const done = fut.length === BT_AHEAD, f = done ? mean(fut) : null, chg = done ? (f / row.avg - 1) * 100 : null;
+      res.push({ date: ALL[k].date, wd: ALL[k].weekday, signal: a.signal, p: row.avg, f, chg,
+                 hit: !done || a.signal === '관망' ? null : a.signal === '적기' ? chg <= 0 : chg > 0 });
+    }
+  } finally { DAYS = ALL; LAST = L0; }
+  return (BT_CACHE[key] = res);
+}
+function btSummary(list) {
+  const by = {};
+  ['적기', '관망', '주의'].forEach((s) => {
+    const xs = list.filter((x) => x.signal === s && x.chg != null);
+    by[s] = { n: xs.length, hits: xs.filter((x) => x.hit).length, chg: xs.length ? mean(xs.map((x) => x.chg)) : null };
+  });
+  const n = by['적기'].n + by['주의'].n, hits = by['적기'].hits + by['주의'].hits;
+  return { by, n, hits, rate: n ? hits / n * 100 : null };
+}
+let BT_ALL = null;   // 전 품종(대표 등급) 합계
+function renderBacktest(a) {
+  const list = backtest(a.v, a.g), s = btSummary(list);
+  if (!BT_ALL) {
+    const all = VARS.flatMap((x) => backtest(x.v, defaultGrade(x.v)));
+    BT_ALL = btSummary(all);
+    // 기준선: 신호와 관계없이 이후 3거래일 평균이 내리거나 그대로였던 날의 비율
+    const done = all.filter((x) => x.chg != null);
+    BT_ALL.downPct = done.length ? done.filter((x) => x.chg <= 0).length / done.length * 100 : null;
+  }
+  $('btTitle').textContent = `출하 신호 적중률 · ${a.v} ${a.g}`;
+  if (!list.length) { $('bt').innerHTML = '<p class="sub" style="margin:0">거래일이 부족해 아직 계산할 수 없습니다.</p>'; return; }
+  const pct = (h, n) => n ? `${Math.round(h / n * 100)}%` : '-';
+  const rowS = (sig) => { const b = s.by[sig]; return `<tr><td>${SIG_ICON[sig]} ${sig}</td><td>${b.n}회</td><td>${sig === '관망' ? '-' : `${pct(b.hits, b.n)} <small>(${b.hits}/${b.n})</small>`}</td>
+    <td class="delta ${dcls(b.chg)}">${b.chg == null ? '-' : sgn(b.chg, 1, '%')}</td></tr>`; };
+  const recent = list.slice(-8).reverse().map((x) => `<tr><td>${md(x.date)}(${x.wd})</td><td>${SIG_ICON[x.signal]} ${x.signal}</td><td>${fmt(x.p)}</td>
+    <td class="delta ${dcls(x.chg)}">${x.chg == null ? '-' : sgn(x.chg, 1, '%')}</td>
+    <td>${x.hit == null ? (x.chg == null ? '<small>결과 대기</small>' : '-') : x.hit ? '<b style="color:var(--good)">맞음</b>' : '<b style="color:var(--crit)">틀림</b>'}</td></tr>`).join('');
+  $('bt').innerHTML = `
+    <div class="stats">
+      <div class="stat"><span>이 등급 적중률</span><b>${s.rate == null ? '-' : Math.round(s.rate) + '%'}</b></div>
+      <div class="stat"><span>판정 횟수</span><b>${s.n}회</b></div>
+      <div class="stat"><span>전 품종 적중률</span><b>${BT_ALL.rate == null ? '-' : Math.round(BT_ALL.rate) + '%'}</b></div>
+    </div>
+    <table style="margin-top:10px"><thead><tr><th>신호</th><th>횟수</th><th>적중</th><th>이후 3거래일 평균</th></tr></thead><tbody>
+      ${rowS('적기')}${rowS('관망')}${rowS('주의')}</tbody></table>
+    <p class="sub" style="margin:6px 0 0">적중 기준 · 🟢적기: 이후 가격이 내리거나 그대로(바로 낸 게 나음) · 🔴주의: 이후 가격이 오름(기다린 게 나음) · 🟡관망은 판정 안 함</p>
+    ${BT_ALL.downPct == null || !BT_ALL.n ? '' : `<p class="disclaimer">📏 비교 기준: 신호와 상관없이 아무 날이나 보면 이후 가격이 내리거나 그대로인 날이 ${Math.round(BT_ALL.downPct)}%, 오른 날이 ${Math.round(100 - BT_ALL.downPct)}%였습니다.
+      전 품종 기준 🟢적기 적중 ${Math.round(BT_ALL.by['적기'].hits / (BT_ALL.by['적기'].n || 1) * 100)}%, 🔴주의 적중 ${Math.round(BT_ALL.by['주의'].hits / (BT_ALL.by['주의'].n || 1) * 100)}%가 이 비율보다 높으면 신호가 찍기보다 낫다는 뜻입니다.</p>`}
+    ${s.n && s.n < 5 ? `<p class="sub" style="margin:6px 0 0">⚠️ 판정 횟수가 ${s.n}회뿐이라 적중률을 믿기 어렵습니다.</p>` : ''}
+    <p class="chart-title" style="margin-top:12px">최근 신호와 결과</p>
+    <table><thead><tr><th>날짜</th><th>신호</th><th>그날 평균</th><th>이후 3거래일</th><th>결과</th></tr></thead><tbody>${recent}</tbody></table>
+    <p class="sub" style="margin:8px 0 0">각 날짜의 신호는 그날까지의 시세만으로 다시 계산했습니다. '이후 3거래일'은 다음 3번의 거래일 평균단가가 그날보다 얼마나 달랐는지입니다.
+      전 품종 적중률은 품종별 대표 등급(${md(DAYS[0].date)}~ 누적) 합계입니다.</p>`;
+}
+
 /* 시장 시황: 마지막 거래일 시세표의 한 줄 코멘트(선택 품종 이름은 강조) */
 const commentOf = () => (LAST.market_comment || '').trim();
 function renderComment() {
@@ -728,7 +803,7 @@ function renderAll() {
   renderGrades();
   const a = analyze(state.v, state.g);
   if (!a) { $('summary').innerHTML = '<p>선택한 품종·등급의 거래 데이터가 없습니다.</p>'; return; }
-  renderSummary(a); renderComment(); renderLastYear(a); renderGradeTable(); renderGauge(a); renderSignal(a); renderRange(); renderCharts(a); renderAllList();
+  renderSummary(a); renderComment(); renderLastYear(a); renderGradeTable(); renderGauge(a); renderSignal(a); renderBacktest(a); renderRange(); renderCharts(a); renderAllList();
   savePref();
   $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '자세한 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
   $('copyShort').onclick = async () => toast(await copyText(briefingShort(a)) ? '짧은 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
