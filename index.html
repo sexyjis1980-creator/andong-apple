@@ -150,6 +150,8 @@ table.gt td small { color: var(--ink-2); font-weight: 400; }
   border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
 .toast.show { opacity: 1; }
 .err { background: #fff3f3; color: #8a1c1c; border-color: #f3c2c2; }
+.cm { margin: 0; font-size: 14px; line-height: 1.6; padding-left: 10px; border-left: 3px solid var(--s1); }
+.cm b { color: var(--s1); }
 footer { color: var(--ink-2); font-size: 11px; margin-top: 16px; line-height: 1.6; }
 footer a { color: inherit; }
 </style>
@@ -164,14 +166,16 @@ footer a { color: inherit; }
   <div class="notice" id="notice" hidden></div>
 
   <!-- 새 기능 안내: 업데이트마다 data-id 를 바꾸면 '다시 보지 않기' 한 사람에게도 다시 보임 -->
-  <details class="news" id="news" data-id="2026-12-20" hidden>
-    <summary>🆕 새 기능 안내 <small>(12/20 업데이트)</small></summary>
+  <details class="news" id="news" data-id="2026-12-24" hidden>
+    <summary>🆕 새 기능 안내 <small>(12/24 업데이트)</small></summary>
     <ul>
+      <li><b>작년 같은 시기와 비교</b>: 작년 이맘때 가격·반입과 비교하고, 작년엔 그다음 2주 동안 가격이 어떻게 갔는지 보여줘요. 차트에 작년 선(회색 점선)도 겹쳐 그려요</li>
+      <li><b>시장 시황</b>: 시세표에 적힌 그날의 한 줄 시황을 시세 바로 아래에 보여줘요. 자세히 복사에도 들어가요</li>
+      <li><b>휴장 안내</b>: 신정·명절 휴장일과 다음 경매일을 미리 알려줘요 (일요일은 다음 경매일 표시)</li>
       <li><b>등급별 시세 표</b>: 2단~보통 등급 가격·전일비를 한 번에 비교. 줄을 누르면 그 등급으로 바뀌어요</li>
       <li><b>차트 기간 선택</b>: 일자별 추이에서 2주 / 1개월 / 전체 선택</li>
       <li><b>마지막 화면 기억</b>: 자주 보는 품종·등급이 다음에 열 때 바로 떠요</li>
       <li><b>짧게 복사</b>: 단톡방 공유용 3~4줄 요약 (자세히 복사도 그대로 있어요)</li>
-      <li>12/15~19 시세 누락 오류 수정, 케이원(K1)·케이원 한 품종으로 정리</li>
     </ul>
     <button type="button" class="news-close" id="newsClose">확인했어요 · 다시 보지 않기</button>
   </details>
@@ -183,6 +187,16 @@ footer a { color: inherit; }
   </section>
 
   <section class="card" id="summary" aria-live="polite"></section>
+
+  <section class="card" id="comment" hidden>
+    <h2 id="cmTitle">시장 시황</h2>
+    <p class="cm" id="cmText"></p>
+  </section>
+
+  <section class="card" id="lastyear" hidden>
+    <h2 id="lyTitle">작년 같은 시기와 비교</h2>
+    <div id="lyBody"></div>
+  </section>
 
   <section class="card">
     <h2 id="gtTitle">등급별 시세</h2>
@@ -239,6 +253,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
 let H, DAYS, LAST, VARS, state = { v: null, g: null, r: 31 };
+let LY = null;   // 작년 같은 시기 데이터(나중에 불러옴): [{ d, w, t, b, r: [[품종,등급,평균,최고,최저]] }]
 
 async function loadData() {
   try {
@@ -456,9 +471,13 @@ function renderCharts(a0) {
   const xLabels = (y0) => DAYS.map((d, i) => (i % tickStep === 0 || i === n - 1) && !(i !== n - 1 && n - 1 - i < tickStep * 0.6)
     ? `<text x="${xi(i)}" y="${y0}" text-anchor="${i === n - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" font-size="10" fill="var(--ink-2)">${md(d.date)}</text>` : '').join('');
 
+  // 작년 같은 날(364일 전) 평균단가
+  const lyv = DAYS.map((d) => lyAvg(lyAt(addDays(d.date, LY_SHIFT)), a.v, a.g));
+  const hasLy = lyv.some((x) => x != null);
+
   // --- 가격 차트
   const PH = 190, pt = 10, pb = 22, ph = PH - pt - pb;
-  const pMaxNice = nice(Math.max(...a.obs.map((p) => p.row.max)) * 1.02);
+  const pMaxNice = nice(Math.max(...a.obs.map((p) => p.row.max), ...lyv.filter((x) => x != null)) * 1.02);
   const py = (val) => pt + ph - val / pMaxNice * ph;
   const ticks = [0, .25, .5, .75, 1].map((f) => f * pMaxNice);
   let grid = ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${py(t)}" y2="${py(t)}" stroke="${t ? 'var(--grid)' : 'var(--axis)'}" stroke-width="1"/>
@@ -469,6 +488,12 @@ function renderCharts(a0) {
   if (seg.length) segs.push(seg);
   const area = segs.map((s) => s.length < 2 ? '' : `<path d="M${s.map(([i, r]) => `${xi(i)},${py(r.max)}`).join('L')}L${s.slice().reverse().map(([i, r]) => `${xi(i)},${py(r.min)}`).join('L')}Z" fill="var(--s1-wash)"/>`).join('');
   const line = segs.map((s) => `<path d="M${s.map(([i, r]) => `${xi(i)},${py(r.avg)}`).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  // 작년 선(점선): 연속 구간별
+  const lySegs = []; let ls = [];
+  lyv.forEach((val, i) => { if (val != null) ls.push([i, val]); else if (ls.length) { lySegs.push(ls); ls = []; } });
+  if (ls.length) lySegs.push(ls);
+  const lyLine = lySegs.map((s) => s.length < 2 ? `<circle cx="${xi(s[0][0])}" cy="${py(s[0][1])}" r="2" fill="var(--ink-2)"/>`
+    : `<path d="M${s.map(([i, val]) => `${xi(i)},${py(val)}`).join('L')}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4 3" stroke-linejoin="round"/>`).join('');
   const ci = a.pts.indexOf(a.cur);
   // 앞뒤로 거래가 끊긴 단독 거래일만 점으로, 마지막 거래일은 강조점
   const dots = segs.filter((s) => s.length === 1).map(([[i, r]]) => `<circle cx="${xi(i)}" cy="${py(r.avg)}" r="3" fill="var(--s1)"/>`).join('')
@@ -492,9 +517,9 @@ function renderCharts(a0) {
 
   $('charts').innerHTML = `
     <p class="chart-title">${esc(a.v)} ${esc(a.g)} 평균단가 (원/상자)</p>
-    <p class="chart-sub">선: 평균단가 · 음영: 당일 최저~최고가 · 끊김: 거래 없음</p>
+    <p class="chart-sub">선: 평균단가 · 음영: 당일 최저~최고가 · 끊김: 거래 없음${hasLy ? ' · 회색 점선: 작년 같은 날' : ''}</p>
     <svg class="chart" id="pc" viewBox="0 0 ${W} ${PH}" role="img" aria-label="${esc(a.v)} ${esc(a.g)} 일자별 평균단가 추이">
-      ${grid}${area}${line}${dots}${endLbl}${xLabels(PH - 6)}
+      ${grid}${area}${lyLine}${line}${dots}${endLbl}${xLabels(PH - 6)}
       <line id="pcX" y1="${pt}" y2="${pt + ph}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
     </svg>
     <p class="chart-title" style="margin-top:10px">${esc(a.v)} 반입량 (상자)</p>
@@ -515,7 +540,8 @@ function renderCharts(a0) {
     ['pcX', 'vcX'].forEach((id) => { const l = $(id); l.setAttribute('x1', xi(i)); l.setAttribute('x2', xi(i)); l.setAttribute('visibility', 'visible'); });
     tip.innerHTML = `<b>${md(p.d.date)}(${p.d.weekday})</b><br>` + (p.row
       ? `평균 ${fmt(p.row.avg)}원<br>최고 ${fmt(p.row.max)} · 최저 ${fmt(p.row.min)}<br>등락 ${esc(p.row.trend || '-')}`
-      : '이 등급 거래 없음') + `<br>반입 ${p.boxes ? fmt(p.boxes) + '상자' : '-'}`;
+      : '이 등급 거래 없음') + `<br>반입 ${p.boxes ? fmt(p.boxes) + '상자' : '-'}`
+      + (lyv[i] != null ? `<br><span style="color:var(--ink-2)">작년 ${md(addDays(p.d.date, LY_SHIFT))} ${fmt(lyv[i])}원</span>` : '');
     tip.style.display = 'block';
     const wr = wrap.getBoundingClientRect();
     let left = rc.left - wr.left + xi(i) / W * rc.width + 12;
@@ -550,12 +576,15 @@ function briefing(a) {
   const lines = [];
   lines.push(`[🍎 안동청과 사과 시세 브리핑] ${md(LAST.date)}(${LAST.weekday})`);
   lines.push(`전체 사과 반입 ${fmt(LAST.total_boxes)}상자`);
+  if (commentOf()) lines.push(`시황: ${commentOf()}`);
   lines.push('');
   lines.push(`■ ${a.v} ${a.g} (${md(a.cur.d.date)} 기준)`);
   lines.push(`· 평균단가 ${fmt(a.cur.row.avg)}원 (직전일 대비 ${a.chgAmt == null ? '-' : `${sgn(a.chgAmt)}원, ${sgn(a.chgPct, 1, '%')}`})`);
   lines.push(`· 당일 최고 ${fmt(a.cur.row.max)} / 최저 ${fmt(a.cur.row.min)}원`);
   lines.push(`· 기간(${md(DAYS[0].date)}~${md(LAST.date)}) 최저 ${fmt(a.pMin)} ~ 최고 ${fmt(a.pMax)}원 중 ${Math.round(a.bandHL)}% 위치`);
   lines.push(`· ${a.v} 반입 ${fmt(a.cur.boxes)}상자${a.volRatio != null ? ` (최근 3거래일 평균 = 기간 평균의 ${Math.round(a.volRatio * 100)}%)` : ''}`);
+  const lc = lyCompare(a);
+  if (lc && lc.pPct != null) lines.push(`· 작년 같은 주 평균 ${fmt(lc.lyP)}원 대비 ${sgn(lc.pPct, 1, '%')}${lc.fPct != null ? ` (작년엔 이후 2주 ${sgn(lc.fPct, 1, '%')})` : ''}`);
   lines.push(`· 출하 신호: ${SIG_ICON[a.signal]} ${a.signal}`);
   lines.push(`  → ${guideFor(a)[0]}`);
   lines.push('');
@@ -599,6 +628,81 @@ function renderGradeTable() {
   $('gradeTable').querySelectorAll('tbody tr').forEach((tr) => tr.onclick = () => { state.g = tr.dataset.g; renderAll(); });
 }
 
+/* ---------- 작년 같은 시기 비교 ----------
+   기준일에서 364일 전(같은 요일)을 '작년 같은 날'로 보고, 양쪽 모두 그날까지 7일 평균끼리 비교 */
+const LY_SHIFT = -364;
+const lyAt = (iso) => LY && LY.byDate[iso] || null;
+const lyAvg = (day, v, g) => { if (!day) return null; const r = day.r.find((x) => x[0] === v && x[1] === g); return r ? r[2] : null; };
+function lyRange(fromIso, toIso) { return LY ? LY.days.filter((d) => d.d >= fromIso && d.d <= toIso) : []; }
+function lyCompare(a) {
+  if (!LY) return null;
+  const t = addDays(a.cur.d.date, LY_SHIFT);
+  if (t < LY.days[0].d || t > LY.days[LY.days.length - 1].d) return null;
+  // 올해·작년 모두 기준일까지 7일(같은 요일 구성) 평균끼리 비교
+  const win = lyRange(addDays(t, -6), t);
+  const pw = win.map((d) => lyAvg(d, a.v, a.g)).filter((x) => x != null);
+  const out = { t, from: addDays(t, -6), to: t, lyP: pw.length ? mean(pw) : null, nP: pw.length };
+  const tw = a.obs.filter((p) => p.d.date >= addDays(a.cur.d.date, -6)).map((p) => p.row.avg);
+  out.nowP = mean(tw);
+  out.pPct = out.lyP ? (out.nowP / out.lyP - 1) * 100 : null;
+  // 반입: 토요일 빼고 최근 1주 하루 평균
+  const thisBox = a.vol.filter((p) => p.d.weekday !== '토' && p.d.date > addDays(a.cur.d.date, -7)).map((p) => p.boxes);
+  const lyBox = lyRange(addDays(t, -6), t).filter((d) => d.w !== '토' && d.b[a.v] > 0).map((d) => d.b[a.v]);
+  out.nowB = thisBox.length ? mean(thisBox) : null; out.lyB = lyBox.length ? mean(lyBox) : null;
+  out.bPct = out.nowB && out.lyB ? (out.nowB / out.lyB - 1) * 100 : null;
+  // 작년엔 그다음 2주(1~14일 뒤) 가격이 어떻게 갔나
+  const fw = lyRange(addDays(t, 1), addDays(t, 14)).map((d) => lyAvg(d, a.v, a.g)).filter((x) => x != null);
+  out.fwdP = fw.length >= 3 && out.lyP ? mean(fw) : null;
+  out.fPct = out.fwdP ? (out.fwdP / out.lyP - 1) * 100 : null;
+  return out;
+}
+function renderLastYear(a) {
+  const c = lyCompare(a);
+  $('lastyear').hidden = !LY;
+  if (!LY) return;
+  if (!c || c.lyP == null) {
+    $('lyTitle').textContent = '작년 같은 시기와 비교';
+    $('lyBody').innerHTML = `<p class="sub" style="margin:0">작년 ${c ? `${md(c.from)}~${md(c.to)}` : '같은 시기'}에는 ${esc(a.v)} ${esc(a.g)} 거래가 없어 비교할 수 없습니다.</p>`;
+    return;
+  }
+  $('lyTitle').textContent = `작년 같은 시기와 비교 (작년 ${md(c.from)}~${md(c.to)})`;
+  const fw = c.fPct == null ? '' : Math.abs(c.fPct) < 3
+    ? `작년엔 이 시기 뒤 2주 동안 가격이 <b>비슷하게 유지</b>됐습니다(${sgn(c.fPct, 1, '%')}).`
+    : `작년엔 이 시기 뒤 2주 동안 가격이 <b class="delta ${dcls(c.fPct)}">${sgn(c.fPct, 1, '%')} ${c.fPct > 0 ? '올랐' : '내렸'}</b>습니다(평균 ${fmt(c.lyP)} → ${fmt(c.fwdP)}원).`;
+  $('lyBody').innerHTML = `
+    <div class="stats">
+      <div class="stat"><span>올해 최근 1주 평균</span><b>${fmt(c.nowP)}</b></div>
+      <div class="stat"><span>작년 같은 주 평균</span><b>${fmt(c.lyP)}</b></div>
+      <div class="stat"><span>작년 대비</span><b class="delta ${dcls(c.pPct)}">${sgn(c.pPct, 1, '%')}</b></div>
+    </div>
+    <ul class="guide">
+      <li>${esc(a.v)} ${esc(a.g)} 평균단가가 작년 이맘때보다 <b>${Math.abs(c.pPct) < 3 ? '비슷' : `${Math.round(Math.abs(c.pPct))}% ${c.pPct > 0 ? '높' : '낮'}`}</b>${Math.abs(c.pPct) < 3 ? '합니다' : '습니다'}.</li>
+      ${c.bPct == null ? '' : `<li>${esc(a.v)} 반입(평일 하루 평균)은 ${fmt(c.nowB)}상자로 작년(${fmt(c.lyB)}상자)${Math.abs(c.bPct) < 3 ? '과 비슷합니다' : `보다 ${Math.round(Math.abs(c.bPct))}% ${c.bPct > 0 ? '많' : '적'}습니다`}.</li>`}
+      ${fw ? `<li>${fw}</li>` : ''}
+    </ul>
+    <p class="sub" style="margin:8px 0 0">작년 같은 날 = 364일 전(같은 요일). 올해 ${md(addDays(a.cur.d.date, -6))}~${md(a.cur.d.date)}와 작년 ${md(c.from)}~${md(c.to)} 평균 비교. 작년 흐름이 올해도 반복된다는 보장은 없으니 참고만 하세요.</p>`;
+}
+function loadLastYear() {
+  fetch('data/andong_apple_lastyear.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j || !j.days || !j.days.length) return;
+    const days = j.days.slice().sort((x, y) => x.d < y.d ? -1 : 1), byDate = {};
+    days.forEach((d) => { byDate[d.d] = d; });
+    LY = { days, byDate };
+    renderAll();
+  }).catch(() => {});   // 없으면 비교 카드만 숨김
+}
+
+/* 시장 시황: 마지막 거래일 시세표의 한 줄 코멘트(선택 품종 이름은 강조) */
+const commentOf = () => (LAST.market_comment || '').trim();
+function renderComment() {
+  const c = commentOf();
+  $('comment').hidden = !c;
+  if (!c) return;
+  $('cmTitle').textContent = `시장 시황 · ${md(LAST.date)}(${LAST.weekday}) 시세표`;
+  const v = esc(state.v);
+  $('cmText').innerHTML = esc(c).split(v).join(`<b>${v}</b>`);
+}
+
 /* 선택 기억(이 기기 브라우저에만 저장) */
 const PREF_KEY = 'andong-apple:pref';
 const loadPref = () => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } };
@@ -624,16 +728,29 @@ function renderAll() {
   renderGrades();
   const a = analyze(state.v, state.g);
   if (!a) { $('summary').innerHTML = '<p>선택한 품종·등급의 거래 데이터가 없습니다.</p>'; return; }
-  renderSummary(a); renderGradeTable(); renderGauge(a); renderSignal(a); renderRange(); renderCharts(a); renderAllList();
+  renderSummary(a); renderComment(); renderLastYear(a); renderGradeTable(); renderGauge(a); renderSignal(a); renderRange(); renderCharts(a); renderAllList();
   savePref();
   $('copyBtn').onclick = async () => toast(await copyText(briefing(a)) ? '자세한 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
   $('copyShort').onclick = async () => toast(await copyText(briefingShort(a)) ? '짧은 브리핑을 복사했어요. 단톡방에 붙여넣기 하세요!' : '복사에 실패했어요');
 }
 
-/* ---------- 최신성: 업데이트 시각 + 오늘 시세 게시 전 안내 (모두 한국시간 기준) ---------- */
+/* ---------- 휴장일 ----------
+   일요일은 항상 휴장. 아래는 일요일 외 휴장일(포함 범위).
+   sure:false = 예년 패턴으로 추정(2025·2026년 모두 1/1~1/3, 설·추석 연휴 주간 휴장, 성탄절은 정상 경매).
+   시장 공지가 나오면 날짜를 고치고 sure:true 로 바꾸세요. 설(2027-02-07) 휴장일은 공지 확인 후 추가. */
+const CLOSED = [
+  { from: '2027-01-01', to: '2027-01-02', name: '신정', sure: false },
+];
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const wdOf = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+const closedOn = (iso) => CLOSED.find((c) => c.from <= iso && iso <= c.to) || null;
+function nextOpen(iso) { let d = addDays(iso, 1); for (let i = 0; i < 30 && (wdOf(d) === 0 || closedOn(d)); i++) d = addDays(d, 1); return d; }
+
+/* ---------- 최신성: 업데이트 시각 + 오늘 시세 게시 전·휴장 안내 (모두 한국시간 기준) ---------- */
 const kstNow = () => { const d = new Date(Date.now() + 9 * 3600e3); return { iso: d.toISOString().slice(0, 10), wd: d.getUTCDay(), hm: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
 const hhmm = (s) => { const m = /T(\d{2}):(\d{2})/.exec(s || ''); return m ? `${m[1]}:${m[2]}` : null; };
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const mdw = (iso) => `${md(iso)}(${WD[wdOf(iso)]})`;
 function renderFreshness(h) {
   const posted = hhmm(LAST.posted_at), upd = hhmm(h.updated_at);
   const parts = [`${md(LAST.date)}(${LAST.weekday}) 시세`];
@@ -641,14 +758,23 @@ function renderFreshness(h) {
   if (upd) parts.push(`${md(h.updated_at.slice(0, 10))} ${upd} 반영`);
   $('updated').textContent = parts.join(' · ');
 
-  const now = kstNow();
-  if (LAST.date >= now.iso) return;                      // 오늘 시세가 이미 반영됨
-  const today = `오늘 ${md(now.iso)}(${WD[now.wd]})`, base = `아래는 <b>${md(LAST.date)}(${LAST.weekday})</b> 시세입니다.`;
-  let msg;
-  if (now.wd === 0) msg = `${today}은 경매가 없는 날입니다. ${base}`;
-  else if (now.hm < 16 * 60) msg = `⏳ <b>${today} 시세표는 아직 게시 전</b>입니다. 보통 10~13시에 올라오고, 올라오면 보통 15~30분 안에 자동 반영됩니다. ${base}`;
-  else msg = `${today} 시세표가 올라오지 않았습니다(휴장일일 수 있습니다). ${base}`;
-  $('notice').innerHTML = msg; $('notice').hidden = false;
+  const now = kstNow(), msgs = [];
+  const hol = closedOn(now.iso), guess = (c) => c.sure ? '' : ' (예년 기준 예상 · 시장 공지로 확인하세요)';
+  if (LAST.date < now.iso) {                              // 오늘 시세가 아직 없음
+    const today = `오늘 ${mdw(now.iso)}`, base = `아래는 <b>${md(LAST.date)}(${LAST.weekday})</b> 시세입니다.`;
+    if (now.wd === 0) msgs.push(`오늘은 ${mdw(now.iso)}, 경매가 없는 날입니다. 다음 경매는 <b>${mdw(nextOpen(now.iso))}</b>입니다. ${base}`);
+    else if (hol) msgs.push(`📅 <b>오늘은 ${mdw(now.iso)}, ${hol.name} 휴장</b>입니다${guess(hol)}. 다음 경매는 <b>${mdw(nextOpen(now.iso))}</b>입니다. ${base}`);
+    else if (now.hm < 16 * 60) msgs.push(`⏳ <b>${today} 시세표는 아직 게시 전</b>입니다. 보통 10~13시에 올라오고, 올라오면 보통 15~30분 안에 자동 반영됩니다. ${base}`);
+    else msgs.push(`${today} 시세표가 올라오지 않았습니다(휴장일일 수 있습니다). ${base}`);
+  }
+  // 7일 안에 시작하는 휴장 미리 알림
+  const up = CLOSED.find((c) => c.from > now.iso && c.from <= addDays(now.iso, 7));
+  if (up && !hol) {
+    const range = up.from === up.to ? mdw(up.from) : `${mdw(up.from)}~${mdw(up.to)}`;
+    msgs.push(`📅 <b>${range} ${up.name} 휴장</b>${guess(up)}. 휴장 전 마지막 경매는 ${mdw(addDays(up.from, wdOf(addDays(up.from, -1)) === 0 ? -2 : -1))}, 다음 경매는 <b>${mdw(nextOpen(up.to))}</b>입니다.`);
+  }
+  if (!msgs.length) return;
+  $('notice').innerHTML = msgs.join('<br>'); $('notice').hidden = false;
 }
 
 /* 새 기능 안내: '다시 보지 않기' 누른 안내 id 는 이 기기에 저장 */
@@ -684,6 +810,7 @@ loadData().then((h) => {
   state.g = gradesOf(state.v).includes(wantG) ? wantG : defaultGrade(state.v);
   state.r = [14, 31, 0].includes(pref.r) ? pref.r : 31;
   renderSelectors(); renderAll();
+  loadLastYear();
 }).catch((e) => {
   $('summary').classList.add('err');
   $('summary').innerHTML = `데이터를 불러오지 못했습니다 (${esc(e.message)}).<br>data 폴더에 andong_apple_history.json / .js 가 있는지 확인하고, scripts\\Serve.ps1 로 서버를 띄워 http://localhost:8000 으로 여세요.`;
