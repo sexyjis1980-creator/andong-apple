@@ -18,6 +18,7 @@ param(
     [int]$MaxConsecutiveMiss = 15,               # 연속으로 시세글이 아니면 중단
     [int]$DelayMs = 600,
     [string]$Board = 'price_2026',
+    [string]$OutName = 'andong_apple_history.json',   # 작년 비교용: andong_apple_lastyear.json
     [switch]$Refresh,
     [switch]$StopAtKnown,                        # 이미 저장된 시세글(같은 날짜·같은/이전 wr_id)을 만나면 중단
     [switch]$Force
@@ -32,7 +33,7 @@ $rawDir = Join-Path (Join-Path $dataDir 'raw') $Board
 New-Item -ItemType Directory -Force $rawDir | Out-Null
 $global:AndongCollectChanged = $false
 $global:AndongCollectNewDates = @()
-$outFile = Join-Path $dataDir 'andong_apple_history.json'
+$outFile = Join-Path $dataDir $OutName
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # 품종명 통일: 시세표가 같은 품종을 날마다 다르게 적는 경우가 있어(예: '케이원(K1)' / '케이원') 괄호·공백을 뺀 이름으로 저장
